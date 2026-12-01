@@ -1053,8 +1053,9 @@ const FAN_COLORS = ['#2f6fc4', '#d2503c', '#35a05a', '#e8a92c', '#7a5cd6', '#23a
 const SKINS = ['#ffd9b8', '#f7c79f', '#e6ad82'];
 const HAIRS = ['#33241a', '#4a3222', '#1f1a16', '#6b4a2a'];
 
-function makeLook() {
-  const cap = pick(FAN_COLORS);
+function makeLook(usedCaps) {
+  const pool = FAN_COLORS.filter(c => !(usedCaps || []).includes(c));
+  const cap = pick(pool.length ? pool : FAN_COLORS);
   return {
     cap, capD: shade(cap, -22),
     jersey: cap, jerseyD: shade(cap, -22),
@@ -1565,7 +1566,8 @@ function renderHUD() {
    ========================================================= */
 function spawnCustomer(idx) {
   const cfg = Game.cfg;
-  const look = makeLook();
+  const usedCaps = Game.customers.filter(Boolean).map(c => c.look.cap);
+  const look = makeLook(usedCaps);
   const two = Math.random() < (Game.peak.active ? 0.62 : 0.5);
   const items = [];
   const used = new Set();
