@@ -95,9 +95,9 @@ body{
 .card .q{font-size:13px;color:var(--sub);margin-top:14px}
 .ad{position:fixed;z-index:1;left:50%;transform:translateX(-50%);bottom:env(safe-area-inset-bottom,0px);width:min(100vw,320px);height:50px;box-sizing:border-box;border:1px dashed var(--sub);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--sub);opacity:.7}
 .reset{background:none;border:0;color:var(--sub);opacity:.6;font:inherit;font-size:11px;padding:2px 10px;cursor:pointer}
-.modal{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.modal{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overscroll-behavior:contain}
 .modal[hidden]{display:none}
-.card{background:var(--bg);color:var(--text);border-radius:18px;padding:24px 20px 18px;width:min(86vw,330px);max-height:88vh;overflow-y:auto;text-align:center;line-height:1.65;font-size:15px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.card{background:var(--bg);color:var(--text);border-radius:18px;padding:24px 20px 18px;width:min(86vw,330px);max-height:88vh;overflow-y:auto;overscroll-behavior:contain;text-align:center;line-height:1.65;font-size:15px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 #mtext{white-space:pre-line;margin:0}
 .mbtns{display:flex;flex-direction:column;gap:8px;margin-top:20px}
 .mbtns button{border:0;border-radius:12px;padding:12px;font:inherit;font-size:14px;cursor:pointer;background:var(--btn);color:var(--sub)}
@@ -151,7 +151,16 @@ body{
 .cap.animal .per{font-size:10px;margin-top:0;color:var(--tc);opacity:.8;text-shadow:none}
 .cap.animal.down .count{transform:translateY(2px)}
 #kcBase .kc{width:46px;height:46px;font-size:11px}
-.dexlist{max-height:46vh;overflow-y:auto;text-align:left;margin-top:10px}
+/* 명언·도감 목록: 모달 안에서는 이 목록만 스크롤돼요.
+   - overscroll-behavior:contain — 목록 끝에서 손가락을 더 밀어도 뒤 화면이 딸려 스크롤되지 않아요
+   - touch-action:pan-y — 세로 쓸기만 받아 스크롤 판정이 빨라져요 */
+.dexlist{max-height:46vh;overflow-y:auto;text-align:left;margin-top:10px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+/* 모달이 열려 있는 동안 뒤 배경 애니메이션은 그 자리에 멈춰요(모습은 그대로, 프레임만 확보) */
+html.mopen .amb i,html.mopen #thbg *,html.mopen .cap.flow,html.mopen .wrap::before,html.mopen .board::after{animation-play-state:paused}
+html.mopen.aurora{animation-play-state:paused}
+.card.listcard{overflow:hidden;display:flex;flex-direction:column}
+.card.listcard h2{margin-bottom:0}          /* flex 안에서는 여백이 합쳐지지 않아, 기존과 같은 간격으로 맞춰요 */
+.card.listcard .dexlist{flex:1 1 auto;min-height:0;margin-top:0}
 .dx{padding:9px 4px;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
 .dx b{display:block;font-size:14px;font-weight:500}
 .dx span{display:block;color:var(--sub);font-size:12px}
@@ -259,7 +268,7 @@ body{
   </div>
 </div>
 <div class="modal" id="dex" hidden role="dialog" aria-modal="true">
-  <div class="card">
+  <div class="card listcard">
     <h2>숨겨진 이야기</h2>
     <p class="q" id="dexSub"></p>
     <div class="dexlist" id="dexList"></div>
@@ -267,7 +276,7 @@ body{
   </div>
 </div>
 <div class="modal" id="quo" hidden role="dialog" aria-modal="true">
-  <div class="card">
+  <div class="card listcard">
     <h2>명언 보관함</h2>
     <p class="q" id="quoSub"></p>
     <div class="dexlist" id="quoList"></div>
@@ -1023,6 +1032,7 @@ const QUOTES={
 const QARCH=Object.keys(QUOTES).map(k=>({id:'q'+k,lv:+k,txt:QUOTES[k][0],by:QUOTES[k][1]})).sort((a,b)=>a.lv-b.lv);
 QARCH.push({id:'q100',lv:MAX,txt:'남을 이기는 자는 힘이 있고, 스스로를 이기는 자는 강하다.',by:'노자, 『도덕경』'});
 function quoteCount(){let c=0; QARCH.forEach(q=>{ if(M.q[q.id])c++; }); return c;}
+let dexHTML='', quoHTML='';
 function syncQuoBtn(){ $('quoBtn').textContent='명언 '+quoteCount()+'/'+QARCH.length; }
 function addQuote(id){
   if(!id||!QARCH.some(q=>q.id===id))return;
@@ -1033,11 +1043,13 @@ function renderQuo(){
   const got=quoteCount(); syncQuoBtn();
   const shareTxt=navigator.share?'공유':'복사';
   $('quoSub').textContent='모은 명언 '+got+' / '+QARCH.length+' · 한 줄을 누르면 다시 읽어요';
-  $('quoList').innerHTML=QARCH.map(q=>M.q[q.id]
+  const html=QARCH.map(q=>M.q[q.id]
     ?'<div class="dx qd" data-q="'+q.id+'"><b>“'+q.txt+'”</b><span>— '+q.by+' · '+q.lv+'단계</span>'
       +'<div class="qacts"><button type="button" data-act="text" data-q="'+q.id+'">'+shareTxt+'</button>'
       +'<button type="button" data-act="card" data-q="'+q.id+'">카드 저장</button></div></div>'
     :'<div class="dx off"><b>???</b><span>'+q.lv+'단계에서 만나요</span></div>').join('');
+  /* 목록이 그대로면 다시 그리지 않아요 (스크롤 중 쓸데없는 재레이아웃 방지) */
+  if(html!==quoHTML){ quoHTML=html; $('quoList').innerHTML=html; }
 }
 function openQuote(id){
   const q=QARCH.find(x=>x.id===id);
@@ -1413,9 +1425,11 @@ function renderDex(){
   const done=MIS.filter(m=>M.done[m.id]).length;
   $('dexBtn').textContent='도감 '+done+'/'+MIS.length;
   $('dexSub').textContent='발견 '+done+'/'+MIS.length+' · 조건은 비밀이에요. 힌트만 살짝 보여요.\n자동 누적 '+fmtDur(M.st.autoMs||0)+' · 자동 '+(M.st.autoUse||0)+'번 사용';
-  $('dexList').innerHTML=MIS.map(m=>M.done[m.id]
+  const html=MIS.map(m=>M.done[m.id]
     ?'<div class="dx"><b>'+m.t+'</b><span>'+m.desc+'</span>'+(m.r?'<em>'+m.r+'</em>':'')+'</div>'
     :'<div class="dx off"><b>???</b><span>'+m.hint+'</span></div>').join('');
+  /* 목록이 그대로면 다시 그리지 않아요 (스크롤 중 쓸데없는 재레이아웃 방지) */
+  if(html!==dexHTML){ dexHTML=html; $('dexList').innerHTML=html; }
 }
 function showMission(got){
   const el=$('mt');
@@ -1613,6 +1627,18 @@ $('mgo2').addEventListener('click',()=>{rmode='wipe'; doReset();});
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))keepReset();});
 
 load();
+/* 모달이 하나라도 열려 있으면 html.mopen 을 켜서 뒤 배경 애니메이션(빛무리·배경 테마·오로라 색)을
+   그 자리에 멈춰요. 모달 뒤 화면은 38% 어두운 막 너머라 모습은 그대로이고, 스크롤 프레임만 돌아와요. */
+(function(){
+  const modals=[...document.querySelectorAll('.modal')];
+  let on=false;
+  function syncFrozen(){
+    const open=modals.some(m=>!m.hidden);
+    if(open!==on){ on=open; document.documentElement.classList.toggle('mopen',open); }
+  }
+  if(window.MutationObserver) new MutationObserver(syncFrozen).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  syncFrozen();
+})();
 ensureDaily();   /* 오늘 날짜·연속 출석을 먼저 정리한다음 화면에 보여줘요 */
 /* 이미 지나온 단계의 명언은 그때 보았으니 보관함에 채워둡니다 (예전 저장 파일도 이어서) */
 QARCH.forEach(q=>{ if(q.lv<=best&&!M.q[q.id])M.q[q.id]=Date.now(); });
