@@ -24,6 +24,8 @@
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(130% 75% at 50% 30%,var(--tint),transparent 72%),linear-gradient(180deg,var(--bg),var(--bg2))}
 html,body{height:100%;margin:0}
+/* 화면 밖으로 넘치는 장식(빛무리 등) 때문에 안드로이드 크롬이 화면 폭을 넓혀 잡으면, position:fixed 인 상단 버튼·하단 광고가 같이 밀려 흔들려요. clip 은 스크롤 영역을 만들지 않아 그 현상을 막아요 */
+html{overflow-x:clip}
 body{
   background:var(--bg);color:var(--text);
   font-family:"Gowun Dodum","Noto Sans KR",system-ui,-apple-system,sans-serif;
