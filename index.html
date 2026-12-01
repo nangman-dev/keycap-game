@@ -516,34 +516,244 @@ let sleepMin=0, sleepEnd=0, sleepT=null;
 const isOpen=x=>x.m?!!M.done[x.m]:best>=x.unlock;
 function applyVol(){if(ctx&&ctx.__m)ctx.__m.gain.value=S.mute?0:S.vol;}
 function audio(){
-  if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.__m=ctx.createGain();ctx.__m.connect(ctx.destination);applyVol();}catch(e){}}
+  if(!ctx){
+    try{
+      ctx=new (window.AudioContext||window.webkitAudioContext)();
+      ctx.__m=ctx.createGain();
+      /* 마스터 뒤에 약한 리미터: 연타로 소리가 겹칠 때 찢어지지 않게 */
+      const lim=ctx.createDynamicsCompressor();
+      lim.threshold.value=-6; lim.knee.value=12; lim.ratio.value=4; lim.attack.value=.002; lim.release.value=.15;
+      ctx.__m.connect(lim); lim.connect(ctx.destination);
+      noiseInit(ctx); applyVol();
+    }catch(e){}
+  }
   if(ctx&&ctx.state==='suspended')ctx.resume();
   return ctx;
 }
-/* ---- 키 소리 종류 ---- */
-const SOUNDS=[
-{name:'청축',type:'sine',f0:260,f1:120,fd:.05,bg:.25,bd:.07,nf:3200,nq:1.5,ng:.6,nl:.03,np:3,n2:{d:.018,f:4200,g:.45},tf:3800,tg:.25,lp:9000},
-{name:'적축',type:'sine',f0:170,f1:65,fd:.1,bg:.6,bd:.12,nf:1400,nq:.8,ng:.22,nl:.035,np:3,tf:2200,tg:.09,lp:5000},
-{name:'갈축',type:'triangle',f0:210,f1:90,fd:.08,bg:.5,bd:.1,nf:2200,nq:1,ng:.4,nl:.03,np:3,n2:{d:.02,f:1500,g:.2},tf:2800,tg:.14,lp:7000},
-{name:'무접점',type:'sine',f0:140,f1:55,fd:.12,bg:.7,bd:.16,nf:700,nq:.7,ng:.12,nl:.05,np:2,tf:1200,tg:.05,lp:2500},
-{name:'멤브레인',type:'sine',f0:120,f1:80,fd:.08,bg:.35,bd:.1,nf:900,nq:.5,ng:.3,nl:.06,np:2,tf:1500,tg:.06,lp:3000},
-{name:'타자기',type:'triangle',f0:420,f1:180,fd:.04,bg:.3,bd:.06,nf:2600,nq:2,ng:.7,nl:.02,np:4,ring:{f:1800,g:.12,d:.12},tf:3000,tg:.18,lp:10000}
+/* ============================================================================
+   타건음 합성 엔진 v2 — 실제 기계식 키보드
+   한 번 누를 때 다섯 겹을 미세한 시간차로 쌓아요.
+     ① 클릭 재킷 : 2~4.5kHz 날카로운 임펄스, 걸림(clack)과 바닥(clack) 두 번
+     ② 슬라이더 마찰 : 아주 짧고 여린 고역 노이즈 (리니어축의 매끈한 소리)
+     ③ 바닥 타격 : 1~6ms 어택의 로우패스 노이즈 버스트 (보강판을 때리는 소리)
+     ④ 하우징 공명 : 서로 안 맞는 비화성 저역 모드 3~4겹 (140~420Hz, 통울림)
+     ⑤ 키캡 플라스틱 타격 : 1.2~2.8kHz 밴드패스 짧은 틱
+   손을 뗄 때는 같은 구조를 조금 높은 톤·약 45% 음량으로 짧게 다시 울려요.
+   ============================================================================ */
+
+/* ---- 노이즈 원본은 한 번만 만들어 두고 매 타건마다 재생 위치만 바꿔 써요 ---- */
+let NB_W=null, NB_SR=0, NB_WR=.577;
+function noiseInit(c){
+  const sr=c.sampleRate;
+  if(NB_W&&NB_SR===sr)return;
+  NB_SR=sr;
+  const L=Math.floor(sr*2);
+  NB_W=c.createBuffer(1,L,sr);                 /* 화이트 노이즈 한 개를 돌려 쓰며 타격·마찰·키캡을 만들어요 */
+  const w=NB_W.getChannelData(0);
+  for(let i=0;i<L;i++)w[i]=Math.random()*2-1;
+  let e=0;                                     /* 버퍼 평균 크기: 짧은 구간 크기 보정의 기준 */
+  for(let i=0;i<L;i+=16)e+=w[i]*w[i];
+  NB_WR=Math.sqrt(e/(L/16))||.577;
+}
+
+/* ---- 울린 노드는 끝나는 순간 스스로 끊고, 너무 쌓이면 오래된 것부터 회수 ---- */
+const VMAX=40, VOICES=[];
+function voice(){
+  const v={s:[],n:[],done:false};
+  VOICES.push(v);
+  while(VOICES.length>VMAX){
+    const o=VOICES[0];
+    drop(o); VOICES.shift();
+  }
+  return v;
+}
+function drop(v){
+  if(v.done)return;
+  v.done=true;
+  v.s.forEach(s=>{try{s.stop();}catch(e){}});
+  v.n.forEach(n=>{try{n.disconnect();}catch(e){}});
+  v.s.length=0; v.n.length=0;
+}
+function seal(v){                    /* 모든 소스가 끝난 뒤에 정리 (짧은 겹이 먼저 끝나도 소리가 잘리지 않게) */
+  const srcs=v.s.slice();
+  if(!srcs.length)return;
+  let n=srcs.length;
+  const fin=()=>{
+    if(v.done)return;
+    if(--n>0)return;
+    drop(v);
+    const i=VOICES.indexOf(v); if(i>=0)VOICES.splice(i,1);
+  };
+  srcs.forEach(s=>{ s.onended=fin; });
+}
+
+/* ---- 노이즈 한 겹 (필터 + 어택~지수감쇠) ---- */
+function nz(c,t,dest,o,v,k){
+  const buf=NB_W;
+  if(!buf)return 0;
+  const d=o.d, a=o.a||.0012, tail=d*3.2, dur=a+tail+.015, sr=buf.sampleRate;
+  const s=c.createBufferSource(); s.buffer=buf;
+  s.playbackRate.value=(o.rate||1)*(1+(Math.random()-.5)*.06);
+  const off=Math.random()*Math.max(0,buf.duration-dur-.05);
+  /* 고른 구간의 노이즈 에너지를 재서 음량을 맞춰요.
+     짧은 노이즈 버스트는 구간마다 에너지가 20%씩 달라져서, 그대로 쓰면 타건마다 크기가 들쭉날쭉해져요 */
+  const dd=buf.getChannelData(0), i0=Math.floor(off*sr), wn=Math.floor((d+.012)*sr);
+  let es=0, cs=0;
+  for(let i=i0;i<i0+wn;i+=8){ const x=dd[i]; es+=x*x; cs++; }
+  const lvl=Math.sqrt(es/(cs||1));
+  const ref=NB_WR;
+  const corr=cs?Math.max(.6,Math.min(1.7,ref/Math.max(.002,lvl))):1;
+  const f=c.createBiquadFilter(); f.type=o.type||'bandpass';
+  const fq=Math.max(45,o.f*k);
+  f.frequency.setValueAtTime(fq,t);
+  if(o.sw)f.frequency.exponentialRampToValueAtTime(Math.max(45,fq*o.sw),t+d);
+  f.Q.value=o.q||.9;
+  const g=c.createGain();
+  g.gain.setValueAtTime(.0001,t);              /* 0 에서 올라가 DC 팝이 없어요 */
+  g.gain.linearRampToValueAtTime(o.g*corr,t+a);
+  /* 지수 감쇠는 '들리는 길이'가 지정값의 1/4쯤이라, 꼬리가 살아 있도록 3.2배로 늘려요 */
+  g.gain.exponentialRampToValueAtTime(.0001,t+a+tail);
+  s.connect(f); f.connect(g); g.connect(dest);
+  s.start(t,off,dur); s.stop(t+a+dur);
+  v.s.push(s); v.n.push(f,g);
+  return a+d;
+}
+
+/* ---- 하우징·보강판 공명 모드 (아주 살짝만 떨어지는 톤: '삐' 소리 방지) ---- */
+function md(c,t,dest,f,g,d,v,type){
+  if(!(g>0))return;
+  const o=c.createOscillator(), tl=d*2.6; o.type=type||'sine';
+  o.frequency.setValueAtTime(f,t);
+  o.frequency.exponentialRampToValueAtTime(f*.984,t+tl);
+  const gn=c.createGain();
+  gn.gain.setValueAtTime(.0001,t);
+  gn.gain.linearRampToValueAtTime(g,t+.0018);
+  gn.gain.exponentialRampToValueAtTime(.0001,t+tl);
+  o.connect(gn); gn.connect(dest);
+  o.start(t); o.stop(t+tl+.012);
+  v.s.push(o); v.n.push(gn);
+}
+
+/* ---- 18종 스위치 설계값 ----
+   click : 클릭 재킷 {f,q,g,d,gap, s2:{f,g,dt}, ping:{f,g,d}}
+   slider: 슬라이더 마찰 {f,q,g,d}
+   hit   : 바닥 타격 {f(로우패스 컷),q,g,d,a,sw(컷이 떨어지는 비율)}
+   cap   : 키캡 타격 {f,q,g,d}
+   modes : 하우징 공명 [주파수,음량,감쇠] (비화성 배음)
+   thump : 저역 통울림 {f,g,d}   ring: 금속 링(타자기)   stab: 스테빌레이터 덜그럭
+   lp    : 전체 톤 (낮을수록 먹먹)                                  ---- */
+const PRESETS=[
+{name:'적축',fam:'linear',
+ hit:{f:1500,q:.7,g:.5,d:.02,a:.0013,type:'lowpass',sw:.55}, cap:{f:1700,q:1.1,g:.26,d:.007},
+ slider:{f:3200,q:.7,g:.07,d:.008}, modes:[[190,.2,.048],[296,.11,.036],[430,.06,.024]],
+ thump:{f:105,g:.12,d:.04}, lp:6500},
+{name:'무접점',fam:'topre',
+ hit:{f:600,q:.6,g:.4,d:.05,a:.005,type:'lowpass',sw:.5}, cap:{f:1300,q:.9,g:.14,d:.02},
+ modes:[[135,.3,.11],[196,.15,.08],[268,.08,.055]], thump:{f:70,g:.22,d:.09}, lp:2600, hp:95, vary:.055},
+{name:'청축',fam:'clicky',
+ click:{f:3400,q:2.4,g:.3,d:.006,gap:.013,s2:{f:4600,g:.12,dt:.0016},ping:{f:5800,g:.028,d:.02}},
+ hit:{f:2100,q:.7,g:.34,d:.018,type:'lowpass',sw:.6}, cap:{f:2100,q:1.2,g:.22,d:.007},
+ slider:{f:2600,q:.9,g:.05,d:.009}, modes:[[225,.18,.05],[340,.1,.036],[470,.05,.024]],
+ thump:{f:120,g:.1,d:.035}, lp:11000},
+{name:'갈축',fam:'tactile',
+ click:{f:2200,q:2,g:.07,d:.005,gap:.008},
+ hit:{f:1500,q:.7,g:.44,d:.02,type:'lowpass',sw:.55}, cap:{f:1600,q:1.1,g:.24,d:.007},
+ slider:{f:2600,q:.8,g:.08,d:.01}, modes:[[200,.2,.05],[305,.11,.038],[440,.06,.026]],
+ thump:{f:105,g:.13,d:.042}, lp:7500},
+{name:'저소음 적축',fam:'silent',
+ hit:{f:850,q:.6,g:.4,d:.022,a:.0018,type:'lowpass',sw:.5}, cap:{f:900,q:.9,g:.1,d:.01},
+ slider:{f:2200,q:.7,g:.04,d:.007}, modes:[[150,.22,.05],[230,.1,.036],[330,.05,.024]],
+ thump:{f:85,g:.16,d:.045}, lp:2300, vary:.07},
+{name:'흑축',fam:'linear',
+ hit:{f:1250,q:.7,g:.56,d:.024,type:'lowpass',sw:.5}, cap:{f:1500,q:1.1,g:.26,d:.008},
+ slider:{f:2800,q:.7,g:.06,d:.009}, modes:[[175,.25,.058],[270,.13,.042],[390,.07,.028]],
+ thump:{f:90,g:.18,d:.05}, lp:5500},
+{name:'조약돌축',fam:'marbled',
+ hit:{f:1900,q:.9,g:.36,d:.014,a:.001,type:'lowpass',sw:.5}, cap:{f:2400,q:1.4,g:.22,d:.005},
+ modes:[[300,.26,.05],[430,.14,.038],[610,.07,.026]], thump:{f:160,g:.13,d:.035}, lp:9000, vary:.09},
+{name:'멤브레인',fam:'membrane',
+ hit:{f:750,q:.5,g:.32,d:.032,a:.004,type:'lowpass',sw:.6}, cap:{f:800,q:.7,g:.07,d:.016},
+ modes:[[110,.14,.05],[165,.08,.04],[230,.04,.03]], thump:{f:80,g:.12,d:.05}, lp:3000, vary:.05},
+{name:'황축',fam:'linear',
+ hit:{f:1400,q:.7,g:.46,d:.019,type:'lowpass',sw:.55}, cap:{f:1650,q:1.1,g:.25,d:.007},
+ slider:{f:2600,q:.8,g:.09,d:.009}, modes:[[185,.2,.05],[288,.11,.038],[415,.06,.026]],
+ thump:{f:100,g:.12,d:.042}, lp:7000},
+{name:'백축',fam:'clicky',
+ click:{f:4200,q:2.8,g:.24,d:.005,gap:.011,s2:{f:5200,g:.1,dt:.0013},ping:{f:6400,g:.022,d:.017}},
+ hit:{f:2300,q:.7,g:.32,d:.016,type:'lowpass',sw:.6}, cap:{f:2300,q:1.3,g:.17,d:.006},
+ slider:{f:3000,q:.9,g:.06,d:.008}, modes:[[240,.16,.046],[360,.09,.034],[500,.045,.022]],
+ thump:{f:125,g:.09,d:.032}, lp:12000},
+{name:'윤활된 적축',fam:'lubed',
+ hit:{f:1200,q:.7,g:.48,d:.022,a:.0015,type:'lowpass',sw:.5}, cap:{f:1200,q:1,g:.19,d:.008},
+ slider:{f:1800,q:.6,g:.025,d:.006}, modes:[[170,.22,.055],[262,.11,.04],[380,.06,.028]],
+ thump:{f:92,g:.15,d:.05}, lp:4800},
+{name:'저소음 흑축',fam:'silent',
+ hit:{f:650,q:.6,g:.42,d:.026,a:.002,type:'lowpass',sw:.5}, cap:{f:750,q:.8,g:.08,d:.011},
+ modes:[[130,.26,.06],[200,.12,.044],[290,.06,.028]], thump:{f:72,g:.2,d:.055}, lp:2000, hp:95, vary:.06},
+{name:'스페이스바',fam:'space',
+ hit:{f:1100,q:.6,g:.5,d:.032,a:.0015,type:'lowpass',sw:.5}, cap:{f:1000,q:.9,g:.18,d:.014},
+ slider:{f:1600,q:.6,g:.05,d:.012}, modes:[[105,.34,.13],[158,.18,.095],[240,.09,.06],[340,.05,.04]],
+ thump:{f:58,g:.26,d:.11}, stab:{f:760,g:.16,dt:.016}, lp:5000, hp:70, vary:.12},
+{name:'스피드 실버',fam:'linear',
+ hit:{f:1800,q:.75,g:.42,d:.016,a:.001,type:'lowpass',sw:.55}, cap:{f:1750,q:1.2,g:.22,d:.006},
+ slider:{f:3600,q:.8,g:.09,d:.007}, modes:[[210,.18,.044],[330,.1,.032],[470,.05,.022]],
+ thump:{f:110,g:.1,d:.035}, lp:9000},
+{name:'타자기',fam:'type',
+ click:{f:3800,q:2,g:.24,d:.006,gap:.016}, ring:{f:1900,g:.05,d:.09},
+ hit:{f:1300,q:.65,g:.48,d:.028,a:.0012,type:'lowpass',sw:.5}, cap:{f:1700,q:1.2,g:.2,d:.01},
+ slider:{f:2200,q:.8,g:.06,d:.012}, modes:[[150,.28,.08],[235,.15,.06],[355,.08,.04]],
+ thump:{f:80,g:.22,d:.07}, lp:9000},
+{name:'홀리판다',fam:'tactile',
+ click:{f:1700,q:1.8,g:.09,d:.006,gap:.009},
+ hit:{f:1200,q:.75,g:.54,d:.026,type:'lowpass',sw:.5}, cap:{f:1400,q:1.1,g:.24,d:.008},
+ slider:{f:2400,q:.8,g:.07,d:.01}, modes:[[165,.26,.062],[255,.14,.046],[372,.07,.03]],
+ thump:{f:88,g:.19,d:.055}, lp:5200},
+{name:'박스 제이드',fam:'clicky',
+ click:{f:3600,q:3,g:.34,d:.005,gap:.01,s2:{f:4800,g:.14,dt:.0012},ping:{f:5600,g:.03,d:.02}},
+ hit:{f:2000,q:.75,g:.36,d:.015,type:'lowpass',sw:.6}, cap:{f:2000,q:1.3,g:.22,d:.006},
+ slider:{f:2800,q:.9,g:.05,d:.008}, modes:[[230,.18,.046],[350,.1,.034],[495,.05,.022]],
+ thump:{f:120,g:.1,d:.034}, lp:11000},
+{name:'박스 네이비',fam:'clicky',
+ click:{f:2900,q:2.6,g:.34,d:.006,gap:.014,s2:{f:3900,g:.12,dt:.0016},ping:{f:4600,g:.03,d:.022}},
+ hit:{f:1450,q:.7,g:.54,d:.026,a:.0012,type:'lowpass',sw:.5}, cap:{f:1600,q:1.2,g:.26,d:.009},
+ slider:{f:2000,q:.85,g:.06,d:.012}, modes:[[170,.28,.07],[262,.15,.052],[380,.08,.034]],
+ thump:{f:85,g:.2,d:.06}, lp:8000}
 ];
-const NEW=[
-{name:'조약돌축',type:'sine',f0:230,f1:110,fd:.06,bg:.5,bd:.1,nf:1100,nq:.7,ng:.15,nl:.03,np:3,ring:{f:330,g:.05,d:.08},tf:1800,tg:.06,lp:4200},
-{name:'저소음 적축',type:'sine',f0:130,f1:60,fd:.1,bg:.5,bd:.13,nf:800,nq:.6,ng:.08,nl:.04,np:2,tf:1000,tg:.03,lp:2600},
-{name:'흑축',type:'sine',f0:140,f1:55,fd:.09,bg:.75,bd:.14,nf:1200,nq:.8,ng:.28,nl:.035,np:3,tf:1900,tg:.1,lp:4500},
-{name:'홀리판다',type:'triangle',f0:190,f1:75,fd:.08,bg:.65,bd:.12,nf:1600,nq:1,ng:.3,nl:.03,np:3,n2:{d:.022,f:1000,g:.25},tf:2400,tg:.12,lp:5200},
-{name:'박스 제이드',type:'sine',f0:300,f1:130,fd:.05,bg:.4,bd:.07,nf:2400,nq:1.8,ng:.65,nl:.03,np:3,n2:{d:.015,f:3800,g:.5},ring:{f:1500,g:.08,d:.08},tf:3500,tg:.24,lp:8000},
-{name:'황축',type:'sine',f0:200,f1:85,fd:.08,bg:.5,bd:.1,nf:1700,nq:.8,ng:.2,nl:.03,np:3,tf:2500,tg:.09,lp:6000},
-{name:'스페이스바',type:'sine',f0:100,f1:48,fd:.12,bg:.85,bd:.2,nf:1000,nq:.6,ng:.3,nl:.05,np:2,n2:{d:.05,f:2200,g:.2},tf:1500,tg:.08,lp:4000},
-{name:'백축',type:'sine',f0:180,f1:80,fd:.07,bg:.45,bd:.1,nf:1900,nq:.9,ng:.3,nl:.03,np:3,n2:{d:.018,f:1300,g:.15},tf:2600,tg:.1,lp:6000},
-{name:'스피드 실버',type:'sine',f0:250,f1:110,fd:.04,bg:.3,bd:.06,nf:3000,nq:1,ng:.3,nl:.02,np:4,tf:3800,tg:.1,lp:9000},
-{name:'박스 네이비',type:'sine',f0:260,f1:100,fd:.06,bg:.6,bd:.1,nf:2000,nq:1.4,ng:.7,nl:.035,np:3,n2:{d:.02,f:3000,g:.5},ring:{f:900,g:.1,d:.1},tf:3000,tg:.2,lp:7000},
-{name:'윤활된 적축',type:'sine',f0:150,f1:60,fd:.12,bg:.65,bd:.15,nf:900,nq:.7,ng:.1,nl:.05,np:2,ring:{f:260,g:.06,d:.12},tf:1400,tg:.04,lp:3200},
-{name:'저소음 흑축',type:'sine',f0:120,f1:50,fd:.11,bg:.6,bd:.15,nf:700,nq:.6,ng:.1,nl:.045,np:2,tf:900,tg:.03,lp:2300}
-];
-const BY={}; SOUNDS.concat(NEW).forEach(s=>{BY[s.name]=s;});
+/* 레이어 균형: 실제 타건 녹음에서 저역 공명이 차지하는 비중에 맞춘 값.
+   감쇠가 긴 겹은 에너지가 커지므로 감쇠 길이로 한 번 더 나눠 줘요. */
+const BAL={click:2,slider:1,hit:2.2,cap:4.5,modes:.28,thump:.6};
+/* 프리셋마다 실제 음량이 비슷해지도록 측정해서 맞춘 보정값 */
+const LOUD={'적축':1.09,'무접점':1.48,'청축':1.28,'갈축':1.25,'저소음 적축':1.73,'흑축':1.04,'조약돌축':1.36,
+  '멤브레인':2.22,'황축':1.24,'백축':1.44,'윤활된 적축':1.28,'저소음 흑축':1.82,'스페이스바':1.11,
+  '스피드 실버':1.33,'타자기':1.1,'홀리판다':1.1,'박스 제이드':1.31,'박스 네이비':1.02};
+const RELK={'적축':1.02,'무접점':.9,'청축':1.11,'갈축':1.04,'저소음 적축':.83,'흑축':1.1,'조약돌축':.85,
+  '멤브레인':1.08,'황축':.76,'백축':1.11,'윤활된 적축':1.07,'저소음 흑축':1.08,'스페이스바':.98,
+  '스피드 실버':1.04,'타자기':.99,'홀리판다':1.35,'박스 제이드':1.08,'박스 네이비':.91};
+/* 손 뗄 때(top-out)는 누를 때보다 35~55% 작게, 조금 더 높은 톤으로 */
+const REL_MUL=.78;
+function tuneP(P){
+  P.loud=LOUD[P.name]||1;
+  if(P.click)P.click.g*=BAL.click;
+  if(P.slider)P.slider.g*=BAL.slider;
+  P.hit.g*=BAL.hit*Math.pow(.02/P.hit.d,.35);
+  if(P.cap)P.cap.g*=BAL.cap*Math.pow(.007/P.cap.d,.3);
+  if(P.thump)P.thump.g*=BAL.thump;
+  if(P.modes)P.modes.forEach(m=>{m[1]*=BAL.modes*Math.sqrt(.05/m[2]);});
+  const ck=P.click, cp=P.cap;
+  const lvl=P.hit.g*.9+(cp?cp.g*.5:0)+(ck?ck.g*.55:0)+((P.slider?P.slider.g:0)*.35)+((P.thump?P.thump.g:0)*.3);
+  const m1=P.modes&&P.modes[1]?P.modes[1]:[240,.1,.05];
+  P.rel={
+    f:ck?ck.f*1.02:(cp?cp.f*1.32:1700), q:ck?2.4:1.4,
+    g:lvl*REL_MUL*(ck?.5:.42), d:ck?.006:.0075,
+    f2:(cp?cp.f*2.05:2600), q2:1.2, g2:lvl*REL_MUL*.28,
+    m:m1[0]*1.22, mg:lvl*.1, md:m1[2]*.8
+  };
+  const rk=RELK[P.name]||1;
+  P.rel.g*=rk; P.rel.g2*=rk; P.rel.mg*=rk;
+  return P;
+}
+PRESETS.forEach(tuneP);
+const BY={}; PRESETS.forEach(s=>{BY[s.name]=s;});
 const PLAN=[['적축',0],['무접점',0],['청축',5],['갈축',10],['저소음 적축',15],['흑축',20],['조약돌축',25],['멤브레인',30],['황축',35],['백축',40],['윤활된 적축',45],['저소음 흑축',50],['스페이스바',60],['스피드 실버',80],['타자기',100],['홀리판다',9999,'slow30'],['박스 제이드',9999,'night'],['박스 네이비',9999,'lv50']];
 const LIST=PLAN.map(p=>Object.assign({},BY[p[0]],{unlock:p[1],m:p[2]}));
 let cur=0;
@@ -699,53 +909,55 @@ function buildChips(){
   $('lblS').textContent='소리 '+openN+'/'+LIST.filter(s=>!s.m||isOpen(s)).length;
   box.scrollLeft=sl;
 }
-function burst(c,t,dest,freq,q,gain,len,pow){
-  const L=Math.floor(c.sampleRate*len), buf=c.createBuffer(1,L,c.sampleRate), d=buf.getChannelData(0);
-  for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,pow);
-  const s=c.createBufferSource(); s.buffer=buf;
-  const f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq; f.Q.value=q;
-  const g=c.createGain(); g.gain.value=gain;
-  s.connect(f).connect(g).connect(dest); s.start(t);
-}
-function thock(){
-  const c=audio(); if(!c)return;
-  const P=LIST[cur], t=c.currentTime, r=1+(Math.random()-.5)*.12;
-  const out=c.createBiquadFilter(); out.type='lowpass'; out.frequency.value=P.lp; out.connect(c.__m);
-  const o=c.createOscillator(), og=c.createGain();
-  o.type=P.type;
-  o.frequency.setValueAtTime(P.f0*r,t);
-  o.frequency.exponentialRampToValueAtTime(P.f1*r,t+P.fd);
-  og.gain.setValueAtTime(P.bg,t);
-  og.gain.exponentialRampToValueAtTime(.001,t+P.bd);
-  o.connect(og).connect(out); o.start(t); o.stop(t+P.bd+.02);
-  burst(c,t,out,P.nf*r,P.nq,P.ng,P.nl,P.np);
-  if(P.n2)burst(c,t+P.n2.d,out,P.n2.f*r,P.nq,P.n2.g,P.nl,P.np);
-  if(P.ring){
-    const ro=c.createOscillator(), rg=c.createGain();
-    ro.frequency.value=P.ring.f; rg.gain.setValueAtTime(P.ring.g,t+.01);
-    rg.gain.exponentialRampToValueAtTime(.001,t+.01+P.ring.d);
-    ro.connect(rg).connect(out); ro.start(t+.01); ro.stop(t+.03+P.ring.d);
+const PRESS_LEVEL=.58;    /* 여러 겹을 합쳐도 1을 넘지 않게 하는 출력 게인 */
+function pressSound(c,dest,P,t){
+  if(t===undefined)t=c.currentTime+.002;
+  const v=voice();
+  const K=1+(Math.random()-.5)*(P.vary||.1);        /* 매 타건 ±4~6% 음색 흔들림 */
+  const J=()=>.0005+Math.random()*.0015;             /* 레이어 사이 0.5~2ms 지터 */
+  const out=c.createGain(); out.gain.value=PRESS_LEVEL*(P.loud||1);
+  const hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=P.hp||120; hp.Q.value=.7;
+  const lp=c.createBiquadFilter(); lp.type='lowpass';
+  lp.frequency.value=P.lp*(1+(Math.random()-.5)*.05); lp.Q.value=.6;
+  out.connect(hp); hp.connect(lp); lp.connect(dest); v.n.push(out,hp,lp);
+
+  const ck=P.click, gap=ck?ck.gap*(1+(Math.random()-.5)*.3):.0012;
+  const tb=t+gap;                                    /* 바닥이 닿는 순간 */
+  if(ck){                                            /* ① 클릭 재킷 (걸림) */
+    nz(c,t,out,{f:ck.f,q:ck.q,g:ck.g,d:ck.d,a:.0004},v,K);
+    if(ck.s2)nz(c,t+ck.s2.dt,out,{f:ck.s2.f,q:2.8,g:ck.s2.g,d:.004,a:.0003},v,K);
+    if(ck.ping)md(c,t+.0015,out,ck.ping.f*K,ck.ping.g,ck.ping.d,v,'triangle');
   }
+  if(P.slider)                                       /* ② 슬라이더 마찰 */
+    nz(c,t+gap*.35+J(),out,{f:P.slider.f,q:P.slider.q,g:P.slider.g,d:P.slider.d,a:.0016},v,K);
+  nz(c,tb,out,P.hit,v,K);                            /* ③ 바닥 타격 */
+  if(P.cap)nz(c,tb+J(),out,{f:P.cap.f,q:P.cap.q,g:P.cap.g,d:P.cap.d,a:.0008},v,K);
+  if(P.modes)P.modes.forEach((m,i)=>                 /* ④ 하우징 공명 */
+    md(c,tb+.0008+J(),out,m[0]*K,m[1],m[2],v,i?'sine':'triangle'));
+  if(P.thump)nz(c,tb,out,{f:P.thump.f,q:1.4,g:P.thump.g,d:P.thump.d,a:.004},v,K);
+  if(P.ring)md(c,tb+.004,out,P.ring.f*K,P.ring.g,P.ring.d,v,'sine');
+  if(P.stab)[0,1,2].forEach(i=>                      /* 스페이스바 스테빌레이터 */
+    nz(c,tb+P.stab.dt*i*(1+(i?Math.random()*.4:0)),out,
+      {f:P.stab.f*(1+i*.18),q:1.8,g:P.stab.g*(1-i*.3),d:.005,a:.0004},v,K));
+  seal(v);
 }
-function tick(){
-  const c=audio(); if(!c)return;
-  const P=LIST[cur];
-  const out=c.createBiquadFilter(); out.type='lowpass'; out.frequency.value=P.lp; out.connect(c.__m);
-  burst(c,c.currentTime,out,P.tf,1.2,P.tg,.018,2);
+function releaseSound(c,dest,P,t){
+  if(t===undefined)t=c.currentTime+.002;
+  const v=voice();
+  const K=1+(Math.random()-.5)*(P.vary||.12);
+  const out=c.createGain(); out.gain.value=PRESS_LEVEL*(P.loud||1);
+  const hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=P.hp||120; hp.Q.value=.7;
+  const lp=c.createBiquadFilter(); lp.type='lowpass';
+  lp.frequency.value=Math.max(1400,P.lp*.92); lp.Q.value=.6;
+  out.connect(hp); hp.connect(lp); lp.connect(dest); v.n.push(out,hp,lp);
+  const R=P.rel;
+  nz(c,t,out,{f:R.f,q:R.q,g:R.g,d:R.d,a:.0005},v,K);            /* 키캡이 위로 튀어 오르는 소리 */
+  nz(c,t+.0014,out,{f:R.f2,q:R.q2,g:R.g2,d:R.d*.85,a:.0005},v,K);
+  md(c,t+.002,out,R.m*K,R.mg,R.md,v,'sine');                    /* 살짝 남는 상판 울림 */
+  seal(v);
 }
-function buildChipsOld(){
-  const box=$('sounds');
-  SOUNDS.forEach((s,i)=>{
-    const b=document.createElement('button');
-    b.className='chip'+(i===cur?' on':''); b.textContent=s.name;
-    b.addEventListener('click',()=>{
-      cur=i;
-      box.querySelectorAll('.chip').forEach((x,j)=>x.classList.toggle('on',j===i));
-      thock();
-    });
-    box.appendChild(b);
-  });
-}
+function thock(){const c=audio(); if(!c||S.mute)return; pressSound(c,c.__m,LIST[cur]);}
+function tick(){const c=audio(); if(!c||S.mute)return; releaseSound(c,c.__m,LIST[cur]);}
 function thockLegacy(){
   const c=audio(); if(!c)return;
   const t=c.currentTime, r=1+(Math.random()-.5)*.12;
