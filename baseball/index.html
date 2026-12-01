@@ -924,6 +924,7 @@ function startGame(idx) {
   Game.customers = new Array(Game.cfg.customers).fill(null);
   Game.staff = { active: !!Game.cfg.staff || !!state.trial, stamina: 100, tired: false, serveTimer: 0 };
   Game.peak = { triggered: false, active: false, end: 0 };
+  Game.round = (Game.round || 0) + 1;
   Game.spawnTimer = 0.8; Game.nextEvent = 6.5; Game.spEarned = 0; Game.stolen = 0;
 
   el.hudStage.textContent = `1-${Game.cfg.n}`;
@@ -1234,7 +1235,8 @@ function completeCustomer(i) {
   setTimeout(() => { slot.root.style.transform = ''; slot.root.style.transition = ''; }, 260);
   const r = slot.root.getBoundingClientRect();
   fxText(r.left + r.width / 2, r.top + 6, '맛있다!', 'tip');
-  setTimeout(() => customerLeaves(i, false), 340);
+  const round = Game.round;
+  setTimeout(() => { if (Game.round === round) customerLeaves(i, false); }, 340);
 }
 
 function customerLeaves(i, angry) {
@@ -1252,7 +1254,9 @@ function customerLeaves(i, angry) {
     hideStaffTip();
   }
   slot.root.classList.add('leaving');
+  const round = Game.round;
   setTimeout(() => {
+    if (Game.round !== round) return;
     slot.root.classList.add('away');
     slot.root.classList.remove('leaving');
     Game.customers[i] = null;
