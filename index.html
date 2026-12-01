@@ -19,7 +19,9 @@
   :root:not([data-theme="light"]){--bg:#1b211f;--bg2:#131816;--text:#d3dbd6;--sub:#8a958f;--btn:rgba(255,255,255,.06);--btn-fill:rgba(140,185,160,.24);--line:rgba(255,255,255,.07);--tint:hsl(var(--th) 30% 24%);--halo:hsl(var(--th) 50% 40% / .4);--plate:#121715;--plate-key:#1f2724;--plate-key-side:#0d1210}
 }
 :root[data-theme="dark"]{--bg:#1b211f;--bg2:#131816;--text:#d3dbd6;--sub:#8a958f;--btn:rgba(255,255,255,.06);--btn-fill:rgba(140,185,160,.24);--line:rgba(255,255,255,.07);--tint:hsl(var(--th) 30% 24%);--halo:hsl(var(--th) 50% 40% / .4);--plate:#121715;--plate-key:#1f2724;--plate-key-side:#0d1210}
-:root.aurora{animation:aur 60s linear infinite}
+/* 오로라 색 흐름: --th 를 매 프레임 다시 계산하면 화면 전체 스타일 재계산이 일어나 버벅여요.
+   steps(120) 으로 0.5초에 한 번(3도)만 색이 넘어가게 해서 눈으로는 같고 부하는 1/30 로 줄였어요 */
+:root.aurora{animation:aur 60s steps(120) infinite}
 @keyframes aur{from{--th:0}to{--th:360}}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(130% 75% at 50% 30%,var(--tint),transparent 72%),linear-gradient(180deg,var(--bg),var(--bg2))}
@@ -29,7 +31,10 @@ html{overflow-x:clip}
 body{
   background:var(--bg);color:var(--text);
   font-family:"Gowun Dodum","Noto Sans KR",system-ui,-apple-system,sans-serif;
-  display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;overflow-x:hidden;padding:8px 0 calc(50px + 14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;
+  /* 상단 고정 버튼(도감·명언·설정·키캡)은 화면 위에 떠 있어요(아래 73px). 본문은 그 아래 76px 에서 시작하고,
+     맨 아래 50px 광고 자리만큼은 body 높이에서 빼서 본문이 배너 뒤로 들어가지 않게 해요.
+     safe center 라서 내용이 길어도 위(버튼 쪽)로 넘치지 않고 스크롤돼요. */
+  height:calc(100% - 50px);display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;overflow-x:hidden;padding:76px 0 12px;box-sizing:border-box;
   gap:9px;user-select:none;-webkit-user-select:none;
   -webkit-tap-highlight-color:transparent;touch-action:pan-y;
 }
@@ -119,7 +124,7 @@ body{
 @keyframes led{50%{opacity:.4}}
 .gear.dexbtn{right:auto;left:8px}
 .wipe{background:none;border:0;color:var(--sub);opacity:.6;font:inherit;font-size:11px;padding:6px 10px;cursor:pointer}
-.autoBtn{display:none;background:var(--btn);color:var(--sub);border:0;border-radius:999px;padding:8px 18px;font:inherit;font-size:13px;cursor:pointer;opacity:.8;box-shadow:inset 0 0 0 1px var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.autoBtn{display:none;background:var(--btn);color:var(--sub);border:0;border-radius:999px;padding:8px 18px;font:inherit;font-size:13px;cursor:pointer;opacity:.8;box-shadow:inset 0 0 0 1px var(--line)}
 .autoBtn.on{background:var(--btn-fill);color:var(--text);opacity:1}
 .zen .autoBtn{display:inline-block}
 .gear.kcbtn{top:calc(env(safe-area-inset-top,0px) + 40px)}
@@ -129,13 +134,13 @@ body{
 .kc{aspect-ratio:1;border:0;border-radius:28%;padding:0;font:inherit;font-size:8px;line-height:1;color:rgba(30,36,40,.55);cursor:pointer;box-shadow:0 3px 0 var(--ks,#999)}
 .kc.off{background:var(--btn);color:var(--sub);box-shadow:inset 0 0 0 1px var(--line)}
 .kc.sel{outline:2px solid var(--text);outline-offset:1px}
-.cap .paw{position:absolute;left:0;right:0;bottom:0;height:var(--hr,100%);display:none;z-index:1;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 7px 6px rgba(0,0,0,.28));transition:transform .22s cubic-bezier(.25,1.9,.45,1),filter .22s}
+.cap .paw{position:absolute;left:0;right:0;bottom:0;height:var(--hr,100%);display:none;z-index:1;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 7px 6px rgba(0,0,0,.28));transition:transform .22s cubic-bezier(.25,1.9,.45,1)}
 .cap .paw img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;-webkit-user-drag:none;user-select:none}
 .cap.animal .paw{display:block}
 .cap.animal{background:none;box-shadow:none;animation:none;justify-content:flex-end;padding-bottom:5%;--tc:#4a3326}
 .cap.animal::after{display:none}
 .cap.animal.down{box-shadow:none}
-.cap.animal.down .paw{transform:scaleY(.915) scaleX(1.015);filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));transition:transform .035s ease-out,filter .035s}
+.cap.animal.down .paw{transform:scaleY(.915) scaleX(1.015);filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));transition:transform .035s ease-out}
 .cap .count,.cap .per{position:relative;z-index:2}
 .cap.animal .count{font-size:clamp(15px,5.2vw,21px);color:var(--tc);text-shadow:var(--ts,0 1px 0 rgba(255,255,255,.4))}
 .cap.animal .per{font-size:10px;margin-top:0;color:var(--tc);opacity:.8;text-shadow:none}
@@ -211,7 +216,7 @@ body{
   65%{transform:translate(calc(var(--dx) * -.6),0) rotate(calc(var(--rot) * -.6))}
   100%{transform:translate(0,0) rotate(0)}
 }
-.up,.chip,.tg{box-shadow:inset 0 0 0 1px var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.up,.chip,.tg{box-shadow:inset 0 0 0 1px var(--line)}
 .toast{box-shadow:0 8px 24px rgba(0,0,0,.18),inset 0 0 0 1px var(--line)}
 @media (prefers-reduced-motion:reduce){.cap,.cap.pop,.cap.flow,.wrap.shake{transition:none;animation:none}:root.aurora{animation:none}.amb{display:none}.wrap::before,.board::after{animation:none}#thbg *{animation:none}}
 </style>
@@ -562,12 +567,14 @@ function fxBurst(e){
   const f=FXS[fxMode];
   if(f.run==='none'||!S.fx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const box=$('fx'), r=box.getBoundingClientRect(), cr=cap.getBoundingClientRect();
-  if(box.childElementCount>36)return;
   let x=cr.left+cr.width/2-r.left, y=cr.top+cr.height/2-r.top;
   if(e&&e.type==='pointerdown'){x=e.clientX-r.left; y=e.clientY-r.top;}
   const tier=look(skinIdx()).side, rnd=(a,b)=>a+Math.random()*(b-a);
   const hm=/hsl\((\d+)/.exec(tier), bright=hm?'hsl('+hm[1]+',90%,58%)':'hsl(160,45%,50%)';
-  const add=css=>{const el=document.createElement('div');el.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;'+css;box.appendChild(el);return el;};
+  const add=css=>{const el=document.createElement('div');el.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;'+css;box.appendChild(el);
+    /* 연타해도 파티클 DOM 이 쌓이지 않도록 40개를 넘으면 가장 오래된 것부터 바로 지워요 */
+    while(box.childElementCount>40&&box.firstElementChild!==el)box.firstElementChild.remove();
+    return el;};
   const go=(el,fr,o)=>{el.animate(fr,o).onfinish=()=>el.remove();};
   const ring=(col,sc,dur,delay)=>{
     const el=add('width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid '+col+';box-shadow:0 0 8px '+col+';opacity:0');
