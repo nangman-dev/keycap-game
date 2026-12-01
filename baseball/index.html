@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#5a3a1c">
+<link rel="preload" as="image" href="assets/bg-stadium.webp" fetchpriority="high">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>야구장 매점 사장님</title>
 <style>
@@ -92,6 +93,8 @@ svg{display:block}
 .lb-hero{position:absolute;right:6px;bottom:0;z-index:4;display:flex;align-items:flex-end;gap:2px;padding-bottom:0}
 .lb-hero .hc-svg{width:104px;height:120px}
 .lb-hero .hc-svg svg{width:100%;height:100%}
+.lb-hero .hc-svg img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;
+  filter:drop-shadow(0 4px 6px rgba(40,20,5,.35))}
 .lb-bubble{position:relative;background:#fffaf0;border:2px solid #d8b98d;border-radius:10px;padding:5px 8px;font-size:9.5px;font-weight:900;color:#5b3a1c;line-height:1.3;box-shadow:0 3px 8px rgba(60,30,10,.22);margin-bottom:54px;white-space:nowrap;transform:rotate(-2deg)}
 .lb-bubble::after{content:"";position:absolute;right:-4px;bottom:9px;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:6px solid #fffaf0}
 .lb-brand{position:absolute;left:14px;top:56px;z-index:4}
@@ -218,78 +221,50 @@ svg{display:block}
 .fever.on b{color:#fff0c8}
 .fever b svg{width:8px;height:8px}
 
+/* ---------- 인라인 일러스트 공통 ---------- */
+.im{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
+
 /* =========================================================
    GAME · BOOTH / STADIUM
    ========================================================= */
 #booth{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;
-  background:linear-gradient(180deg,#4a2c17 0,#6b421f 40%,#7d5028 100%)}
-.booth-roof{position:absolute;left:0;right:0;top:0;height:9px;z-index:12;
-  background:linear-gradient(180deg,#a9713a,#6b421f);box-shadow:0 2px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,225,180,.4)}
-.awning{position:absolute;left:0;right:0;top:9px;height:17px;z-index:12;
-  background:repeating-linear-gradient(90deg,#bf3b2b 0 18px,#a12f21 18px 36px);
-  box-shadow:0 3px 8px rgba(50,15,5,.4)}
-.awning::after{content:"";position:absolute;left:0;right:0;top:17px;height:8px;
-  background-image:radial-gradient(circle at 9px 0,#b23a2c 8.5px,transparent 9px);background-size:18px 8px;background-repeat:repeat-x}
-.awning::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.18)}
-.sign{position:absolute;top:20px;left:50%;transform:translateX(-50%) rotate(-1deg);z-index:16;
+  background:linear-gradient(180deg,#4a2c17 0,#5a361a 55%,#3c2210 100%)}
+
+/* ---------- 2D 일러스트 매점 창구 ---------- */
+.window{position:absolute;left:0;right:0;top:0;bottom:30px;overflow:hidden;z-index:2;background:#8fcbe8}
+.window .win-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block}
+.window::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,rgba(40,20,4,.16) 0%,rgba(255,225,170,0) 12%,rgba(255,235,190,0) 58%,rgba(48,22,4,.30) 100%);
+  box-shadow:inset 0 -18px 24px -12px rgba(28,13,2,.45),inset 0 0 26px rgba(35,18,4,.14)}
+
+/* 나무 팻말 간판 (차양막 위) */
+.sign{position:absolute;top:11px;left:50%;transform:translateX(-50%) rotate(-1.2deg);z-index:16;
   padding:3px 15px 4px;border-radius:6px;border:2px solid #7a4c22;
-  background:linear-gradient(180deg,#d1975a 0%,#b57c3d 52%,#9c6729 100%);
-  box-shadow:0 3px 0 #5f3a1c,0 6px 14px rgba(30,15,5,.45),inset 0 2px 0 rgba(255,232,196,.5)}
-.sign b{display:block;font-size:15px;font-weight:900;letter-spacing:-.6px;color:#fff7e4;text-shadow:0 2px 0 #7d4c1e,0 1px 0 #7d4c1e;line-height:1.15}
+  background:linear-gradient(180deg,#e3ab6b 0%,#c68d4b 52%,#a8702f 100%);
+  box-shadow:0 3px 0 #5f3a1c,0 7px 15px rgba(30,15,5,.5),inset 0 2px 0 rgba(255,232,196,.55)}
+.sign::before,.sign::after{content:"";position:absolute;top:-11px;width:2px;height:11px;
+  background:linear-gradient(180deg,#4a2c17,#6b421f);border-radius:1px}
+.sign::before{left:18px}
+.sign::after{right:18px}
+.sign b{display:block;font-size:15.5px;font-weight:900;letter-spacing:-.6px;color:#fff7e4;text-shadow:0 2px 0 #7d4c1e,0 1px 0 #7d4c1e;line-height:1.15}
 .sign .sb{position:absolute;top:50%;width:8px;height:8px;border-radius:50%;background:#f7f0dd;box-shadow:inset 0 0 0 1.4px #bf3b2b;margin-top:-4px}
 .sign .sb.l{left:5px}
 .sign .sb.r{right:5px}
 
-.window{position:absolute;left:8px;right:8px;top:50px;bottom:30px;border-radius:7px 7px 0 0;overflow:hidden;z-index:2;
-  box-shadow:0 0 0 4px #6b421f,0 0 0 6px #4a2c17,inset 0 0 22px rgba(20,10,0,.45)}
-.sky{position:absolute;left:0;right:0;top:0;height:31%;background:linear-gradient(180deg,#7fc7ea 0%,#a8ddf4 58%,#dff4ff 100%);overflow:hidden}
-.sun{position:absolute;top:7px;right:14px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fffde6,#ffe066 62%,#ffcf3f);box-shadow:0 0 22px rgba(255,224,102,.9)}
-.cloud{position:absolute;height:12px;background:#fff;border-radius:999px;opacity:.92}
-.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
-.cloud.c1{width:44px;top:18px;left:12px;animation:drift 44s linear infinite}
-.cloud.c1::before{width:20px;height:20px;top:-8px;left:8px}
-.cloud.c1::after{width:15px;height:15px;top:-5px;left:26px}
-.cloud.c2{width:34px;top:52px;left:-60px;animation:drift 62s linear infinite 8s;opacity:.7}
-.cloud.c2::before{width:16px;height:16px;top:-7px;left:7px}
-.cloud.c3{width:34px;top:86px;left:36%;animation:drift 72s linear infinite 3s;opacity:.7}
-.cloud.c3::before{width:16px;height:16px;top:-7px;left:7px}
-.cloud.c4{width:24px;top:118px;right:12%;animation:drift 88s linear infinite 11s;opacity:.55}
-.cloud.c4::before{width:12px;height:12px;top:-5px;left:5px}
-.tower{position:absolute;bottom:0;width:3px;background:linear-gradient(180deg,#9eb1c6,#72879c);border-radius:1px;opacity:.8;z-index:1}
-.tower.t1{left:7%;height:56%}
-.tower.t2{right:8%;height:48%}
-.tower i{position:absolute;left:-7px;top:-10px;width:17px;height:10px;border-radius:2.5px;background:#46566b;box-shadow:0 0 7px rgba(255,244,190,.55)}
-.tower i::after{content:"";position:absolute;left:2px;right:2px;top:2px;height:3px;background-image:radial-gradient(circle at 2px 1.5px,#fff8d0 1.3px,transparent 1.6px);background-size:5px 3px}
 .city{position:absolute;left:0;right:0;bottom:0;height:26%;display:flex;align-items:flex-end;gap:3px;padding:0 6px;opacity:.55}
 .city s{display:block;flex:1 1 auto;background:#a9c9dd;border-radius:1px 1px 0 0;text-decoration:none}
-.stands{position:absolute;left:0;right:0;top:27%;height:37%;overflow:hidden;
-  background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 9px,transparent 9px 18px),linear-gradient(180deg,#41506b 0,#2c374d 55%,#232c3e 100%)}
-.stands svg{position:absolute;left:0;top:0;width:100%;height:100%}
-.stands::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(180deg,rgba(0,0,0,.32),rgba(0,0,0,.02))}
-.stands .flag{position:absolute;top:2px;width:26px;height:16px;border-radius:2px;display:grid;place-items:center;font-size:6.5px;font-weight:900;color:#fff;letter-spacing:.2px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
-.stands .flag.f1{left:8%;background:linear-gradient(180deg,#e8543f,#b83222);transform:rotate(-3deg)}
-.stands .flag.f2{right:9%;background:linear-gradient(180deg,#3d7fc4,#245a96);transform:rotate(3deg)}
-.wall{position:absolute;left:0;right:0;top:64%;height:5%;background:linear-gradient(180deg,#2f8a4f,#1d6437);border-top:2px solid #f0c05a;display:grid;place-items:center;z-index:2}
-.wall span{font-size:6.5px;font-weight:900;color:rgba(255,255,255,.62);letter-spacing:1.4px}
-.field{position:absolute;left:0;right:0;top:69%;bottom:0;overflow:hidden;
-  background:
-    radial-gradient(ellipse 78% 150% at 50% 122%,#cf9e64 0 44%,rgba(207,158,100,.55) 45%,rgba(207,158,100,0) 64%),
-    repeating-linear-gradient(90deg,#69bc5a 0 24px,#5fb050 24px 48px)}
-.field::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,255,255,.18)}
-.field::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(40,100,35,.28))}
-.player{position:absolute;width:9px;height:16px;z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
-.player svg{width:100%;height:100%}
 
-.scoreboard{position:absolute;top:24%;left:50%;transform:translateX(-50%);z-index:5;
-  background:linear-gradient(180deg,#2b3d57,#182740);border-radius:6px;padding:2px 6px 3px;min-width:104px;
-  box-shadow:0 3px 9px rgba(8,20,40,.5),inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1.5px #0f1b2e}
-.sb-top{display:flex;align-items:center;justify-content:center;gap:3px;font-size:6px;font-weight:900;color:#ffd166;letter-spacing:.5px;line-height:1.2}
+.scoreboard{position:absolute;top:22%;left:50%;transform:translateX(-50%) rotate(-.7deg);z-index:5;
+  background:linear-gradient(180deg,#33465f 0%,#1b2a41 55%,#101c2e 100%);border-radius:7px;padding:2px 8px 3px;min-width:116px;
+  border:1.5px solid #f0c05a;
+  box-shadow:0 4px 11px rgba(8,20,40,.5),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -2px 4px rgba(0,0,0,.4)}
+.sb-top{display:flex;align-items:center;justify-content:center;gap:3px;font-size:6.5px;font-weight:900;color:#ffd166;letter-spacing:.4px;line-height:1.2}
 .sb-top .live{width:3px;height:3px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 4px #ff4d4d;animation:blink 1.2s steps(2) infinite}
 @keyframes blink{50%{opacity:.2}}
-.sb-score{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:1px;color:#fff;font-weight:900;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.1}
-.sb-score .tm{font-size:6.5px;font-weight:800;color:#a6c6e4;letter-spacing:.2px}
-.sb-score .sc{font-size:12.5px;letter-spacing:-.4px}
-.sb-inning{margin-top:1px;text-align:center;font-size:6px;font-weight:800;color:#8cb0d1;letter-spacing:.2px}
+.sb-score{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:1px;color:#fff;font-weight:900;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.1;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.sb-score .tm{font-size:7px;font-weight:800;color:#a6c6e4;letter-spacing:.2px}
+.sb-score .sc{font-size:14px;letter-spacing:-.4px;color:#ffe9a8}
+.sb-inning{margin-top:1px;text-align:center;font-size:6.5px;font-weight:800;color:#8cb0d1;letter-spacing:.2px}
 
 /* fever glow */
 #feverGlow{position:absolute;inset:0;pointer-events:none;z-index:11;opacity:0;transition:opacity .3s ease;
@@ -316,13 +291,18 @@ svg{display:block}
 @keyframes bubbleUrgent{50%{box-shadow:0 2px 0 #c9a97d,0 0 0 3px rgba(229,67,47,.35)}}
 .bubble .items{display:flex;gap:1px;align-items:center;position:relative;z-index:1}
 .bubble .oi{width:30px;height:30px;display:block;position:relative;transition:transform .2s ease}
-.bubble .oi svg{width:100%;height:100%}
+.bubble .oi svg,.bubble .oi img{width:100%;height:100%}
 .bubble .oi.done{opacity:.34}
 .bubble .oi.done::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:900;color:#2f9e4f;text-shadow:0 1px 0 #fff}
 .bubble .oi.hit{animation:oiHit .3s ease}
 @keyframes oiHit{0%{transform:scale(1)}45%{transform:scale(1.32)}100%{transform:scale(1)}}
-.char{width:100%;max-width:112px;height:clamp(74px,13.2vh,146px);line-height:0;position:relative;z-index:2;overflow:hidden}
+.char{width:100%;max-width:122px;height:clamp(74px,13.2vh,146px);line-height:0;position:relative;z-index:2;
+  display:flex;align-items:flex-end;justify-content:center}
 .char svg{width:100%;height:100%;overflow:hidden}
+.char .ch-img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;
+  filter:drop-shadow(0 3px 4px rgba(30,15,4,.35));transition:transform .18s ease}
+.bubble.urgent + .char .ch-img{transform:translateY(-1px) scale(1.02)}
+.char .ch-img.angry{filter:drop-shadow(0 3px 4px rgba(120,20,10,.45)) saturate(.85) brightness(.96)}
 .slot.away .char{opacity:0}
 .pat{width:100%;max-width:74px;height:5px;border-radius:99px;background:rgba(255,244,220,.85);overflow:hidden;
   box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 0 0 1px rgba(70,40,10,.25);margin-top:2px;flex:0 0 auto}
@@ -366,6 +346,8 @@ svg{display:block}
 @keyframes chargePop{0%{transform:scale(1)}45%{transform:scale(1.025)}100%{transform:scale(1)}}
 .staff-av{width:26px;height:31px;flex:0 0 auto;line-height:0}
 .staff-av svg{width:100%;height:100%}
+.staff-av img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;border-radius:7px;display:block}
+#staffbar.tired .staff-av img{filter:grayscale(.55) brightness(1.04)}
 .staff-mid{flex:1 1 auto;min-width:0}
 .staff-r1{display:flex;align-items:center;gap:4px}
 .staff-name{font-size:10.5px;font-weight:900;color:#3a2413;letter-spacing:-.3px;white-space:nowrap}
@@ -395,15 +377,18 @@ svg{display:block}
   box-shadow:0 3px 0 #5f3a1c,inset 0 1px 0 #fff,0 1px 0 rgba(255,225,180,.3);
   transition:transform .1s ease,box-shadow .15s ease}
 .station:active{transform:translateY(2px);box-shadow:0 1px 0 #5f3a1c,inset 0 1px 0 #fff}
-.station .st-art{position:absolute;left:2px;right:2px;top:3px;bottom:16px;display:grid;place-items:center;min-height:0;padding:0}
+.station .st-art{position:absolute;left:2px;right:2px;top:2px;bottom:18px;display:grid;place-items:center;min-height:0;padding:1px 7px 0}
 .station .st-fizz,.station .st-steam{opacity:.45}
 .station.cooking .st-fizz{animation:fizz 1.1s linear infinite}
 .station.cooking .st-steam{animation:steamUp 1.6s ease-in-out infinite}
 .station.ready .st-steam{animation:steamUp 2.2s ease-in-out infinite}
 .paused .ev,.paused .station .st-art,.paused .st-fizz,.paused .st-steam{animation-play-state:paused!important}
-.station .st-art svg{width:100%;height:100%;max-height:none;overflow:visible}
-.station .st-name{position:absolute;left:1px;right:1px;bottom:5px;font-size:8px;font-weight:900;color:#6b4522;letter-spacing:-.4px;white-space:nowrap;line-height:1;text-align:center;text-shadow:0 1px 0 rgba(255,248,232,.85)}
-.station .st-prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(120,80,35,.28)}
+.station .st-art svg,.station .st-art img{width:100%;height:100%;max-height:none;overflow:visible}
+.station .st-art .st-img{object-fit:contain;filter:drop-shadow(0 2px 3px rgba(90,55,20,.35))}
+.station .st-name{position:absolute;left:50%;transform:translateX(-50%);bottom:5px;font-size:8px;font-weight:900;color:#6b4522;letter-spacing:-.4px;white-space:nowrap;line-height:1.15;text-align:center;
+  padding:1px 5px;border-radius:5px;background:rgba(255,248,232,.9);box-shadow:0 1px 2px rgba(120,80,35,.22)}
+.station .st-prog{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(120,80,35,.28)}
+.station.cooking .st-prog i{box-shadow:0 0 6px rgba(255,150,40,.9)}
 .station .st-prog i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd166,#ef6015)}
 .station .st-ready{position:absolute;left:50%;top:3px;transform:translateX(-50%) scale(.6);opacity:0;
   font-size:7.5px;font-weight:900;color:#fff;background:linear-gradient(180deg,#5cc46f,#2f9e4f);border-radius:999px;padding:1px 5px;white-space:nowrap;letter-spacing:-.3px;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:opacity .15s ease,transform .15s cubic-bezier(.34,1.56,.64,1)}
@@ -433,7 +418,7 @@ svg{display:block}
   display:grid;place-items:center;position:relative;transition:transform .1s ease;min-width:0}
 .tray-slot.filled{background:linear-gradient(180deg,#fffaf0,#ffe9c8);box-shadow:inset 0 0 0 1.5px #c9a97d,0 1px 3px rgba(0,0,0,.35)}
 .tray-slot .ti{width:82%;height:82%;line-height:0}
-.tray-slot .ti svg{width:100%;height:100%}
+.tray-slot .ti svg,.tray-slot .ti img{width:100%;height:100%}
 .tray-slot.sel{outline:2.5px solid #ff9b2f;outline-offset:-1px;transform:translateY(-2px);box-shadow:0 2px 0 #b4500c,0 5px 10px rgba(200,80,20,.5)}
 .tray-slot.new{animation:trayIn .26s cubic-bezier(.34,1.56,.64,1)}
 @keyframes trayIn{0%{transform:scale(.4);opacity:.2}100%{transform:scale(1);opacity:1}}
@@ -643,32 +628,10 @@ svg{display:block}
     </header>
 
     <div id="booth">
-      <div class="booth-roof"></div>
-      <div class="awning"></div>
       <div class="sign"><span class="sb l"></span><b>홈런 매점</b><span class="sb r"></span></div>
 
       <div class="window">
-        <div class="sky">
-          <div class="sun"></div>
-          <div class="cloud c1"></div>
-          <div class="cloud c2"></div>
-          <div class="cloud c3"></div>
-          <div class="cloud c4"></div>
-          <div class="tower t1"><i></i></div>
-          <div class="tower t2"><i></i></div>
-          <div class="city"><s style="height:22%"></s><s style="height:34%"></s><s style="height:26%"></s><s style="height:42%"></s><s style="height:30%"></s><s style="height:24%"></s><s style="height:38%"></s><s style="height:28%"></s><s style="height:20%"></s></div>
-        </div>
-        <div class="stands">
-          <svg id="crowd" viewBox="0 0 390 160" preserveAspectRatio="none"></svg>
-          <div class="flag f1">응원</div>
-          <div class="flag f2">승리</div>
-        </div>
-        <div class="wall"><span>낭만 야구장</span></div>
-        <div class="field">
-          <div class="player" style="left:46%;top:26%"><svg viewBox="0 0 10 18"><circle cx="5" cy="3" r="2.3" fill="#f2f2f2"/><rect x="3.2" y="5.4" width="3.6" height="7" rx="1.4" fill="#f7f7f7"/><rect x="3.4" y="12" width="1.3" height="5" rx=".6" fill="#f7f7f7"/><rect x="5.4" y="12" width="1.3" height="5" rx=".6" fill="#f7f7f7"/><rect x="7" y="6" width="1" height="5" rx=".5" fill="#f7f7f7"/></svg></div>
-          <div class="player" style="left:24%;top:38%"><svg viewBox="0 0 10 18"><circle cx="5" cy="3" r="2.3" fill="#f2f2f2"/><rect x="3.2" y="5.4" width="3.6" height="7" rx="1.4" fill="#f7f7f7"/><rect x="3.4" y="12" width="1.3" height="5" rx=".6" fill="#f7f7f7"/><rect x="5.4" y="12" width="1.3" height="5" rx=".6" fill="#f7f7f7"/></svg></div>
-          <div class="player" style="left:68%;top:40%"><svg viewBox="0 0 10 18"><circle cx="5" cy="3" r="2.3" fill="#f2f2f2"/><rect x="3.2" y="5.4" width="3.6" height="7" rx="1.4" fill="#f7f7f7"/><rect x="3.4" y="12" width="1.3" height="5" rx=".6" fill="#f7f7f7"/><rect x="5.4" y="12" width="1.3" height="5" rx=".6" fill="#f7f7f7"/></svg></div>
-        </div>
+        <img class="win-bg" src="assets/bg-stadium.webp" alt="" width="900" height="1200" draggable="false">
         <div class="scoreboard">
           <div class="sb-top"><span class="live"></span>낭만 야구장 · 경기 중</div>
           <div class="sb-score"><span class="tm">홈</span><span class="sc" id="boardHome">0</span><span style="font-size:8px;color:#7ea6cd">:</span><span class="sc" id="boardAway">0</span><span class="tm">원정</span></div>
@@ -796,155 +759,36 @@ const MENUS = {
 };
 const MENU_KEYS = Object.keys(MENUS);
 
-/* ---------- 메뉴 아이콘 (말풍선 · 트레이) ---------- */
-const ITEM_ICONS = {
-  beer: `<svg viewBox="0 0 48 48" aria-hidden="true">
-    <rect x="11" y="16" width="20" height="26" rx="4" fill="#f5b23c" stroke="#8a5a10" stroke-width="1.8"/>
-    <rect x="11" y="16" width="20" height="8" rx="4" fill="#ffd97a"/>
-    <path d="M31 20h5.2a4.2 4.2 0 0 1 0 8.4H31" fill="none" stroke="#8a5a10" stroke-width="3.6" stroke-linejoin="round"/>
-    <path d="M31 20h5.2a4.2 4.2 0 0 1 0 8.4H31" fill="none" stroke="#efbf56" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="16" cy="12.6" r="4.6" fill="#fffdf4" stroke="#e3d5b6" stroke-width="1"/>
-    <circle cx="22.6" cy="10.4" r="5.4" fill="#fffdf4" stroke="#e3d5b6" stroke-width="1"/>
-    <circle cx="29" cy="13" r="4" fill="#fffdf4" stroke="#e3d5b6" stroke-width="1"/>
-    <circle cx="17" cy="27" r="1.5" fill="#fff" opacity=".72"/>
-    <circle cx="24" cy="33" r="1.2" fill="#fff" opacity=".6"/>
-    <path d="M14.5 22.5h5" stroke="#fff3c4" stroke-width="1.8" opacity=".75" stroke-linecap="round"/>
-  </svg>`,
-  chicken: `<svg viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M13 21h22l-3 19.6a3 3 0 0 1-3 2.6H19a3 3 0 0 1-3-2.6z" fill="#fff6e2" stroke="#b58a58" stroke-width="1.8"/>
-    <path d="M13 21h22l-.5 4.2H13.5z" fill="#efdcba"/>
-    <circle cx="20" cy="17.6" r="6.2" fill="#c47f3a" stroke="#8a5010" stroke-width="1.7"/>
-    <circle cx="27.4" cy="14.6" r="5.6" fill="#d99a52" stroke="#8a5010" stroke-width="1.7"/>
-    <circle cx="31.4" cy="20.6" r="5" fill="#c47f3a" stroke="#8a5010" stroke-width="1.7"/>
-    <circle cx="23.4" cy="21.6" r="4.8" fill="#e0a860" stroke="#8a5010" stroke-width="1.6"/>
-    <circle cx="18.4" cy="16" r="1.5" fill="#f0c793" opacity=".85"/>
-    <circle cx="27" cy="12.4" r="1.3" fill="#f5d3a6" opacity=".85"/>
-    <path d="M17 28h3M22 31h3M27 28h3" stroke="#e5d3b4" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
-  </svg>`,
-  tteok: `<svg viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M9.5 22h29c0 9.6-6 15-14.5 15S9.5 31.6 9.5 22z" fill="#fdf6ea" stroke="#b58a58" stroke-width="1.8"/>
-    <path d="M9.5 22h29c0 2.8-6.4 4.6-14.5 4.6S9.5 24.8 9.5 22z" fill="#efe2cc"/>
-    <ellipse cx="24" cy="21.6" rx="15" ry="4.8" fill="#d63b2f" stroke="#a52a20" stroke-width="1.2"/>
-    <ellipse cx="24" cy="21.2" rx="13.6" ry="3.8" fill="#e85342"/>
-    <rect x="14" y="18" width="11" height="5.4" rx="2.7" fill="#fff6e8" transform="rotate(-9 19.5 20.7)"/>
-    <rect x="22" y="21.6" width="11" height="5.4" rx="2.7" fill="#ffeedd" transform="rotate(7 27.5 24.3)"/>
-    <rect x="19" y="15.6" width="9.4" height="5" rx="2.5" fill="#fffaf2" transform="rotate(4 23.7 18.1)"/>
-    <path d="M12.6 19.4q2-2.2 4.2-1.2M28 15.4q2-1.8 4-1" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".85"/>
-    <circle cx="33.6" cy="22.4" r="1.4" fill="#8f2418" opacity=".35"/>
-  </svg>`,
-  eomuk: `<svg viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M10 22h28c0 9.4-5.8 14.6-14 14.6S10 31.4 10 22z" fill="#f7f2e6" stroke="#a88f6a" stroke-width="1.8"/>
-    <ellipse cx="24" cy="21.8" rx="14" ry="4.6" fill="#f0dca8" stroke="#d3ba80" stroke-width="1.2"/>
-    <g transform="rotate(-16 22 20)">
-      <rect x="20.6" y="4" width="2.8" height="22" rx="1.4" fill="#c9a26a"/>
-      <rect x="15.6" y="9" width="12.8" height="7" rx="2.4" fill="#f6d79c" stroke="#c79a55" stroke-width="1.3"/>
-      <rect x="15.6" y="17.4" width="12.8" height="7" rx="2.4" fill="#f6d79c" stroke="#c79a55" stroke-width="1.3"/>
-    </g>
-    <path d="M32.6 24.6q4 2.4 1.4 6.2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".75"/>
-    <circle cx="17" cy="24" r="1.5" fill="#fff" opacity=".7"/>
-  </svg>`,
-  mulhoe: `<svg viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M14 15h20l-2.6 25a3 3 0 0 1-3 2.7h-8.8a3 3 0 0 1-3-2.7z" fill="#eaf6fb" stroke="#7fa8bd" stroke-width="1.8"/>
-    <ellipse cx="24" cy="15.6" rx="10" ry="3.4" fill="#d8eef8" stroke="#7fa8bd" stroke-width="1.2"/>
-    <ellipse cx="24" cy="15.4" rx="7.6" ry="2.4" fill="#d94b3d"/>
-    <path d="M17.6 15.6q2-2.6 4.4-.6M24 15.2q2.2-2.4 4.4-.4" stroke="#fff5df" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-    <rect x="18" y="19.6" width="5" height="5" rx="1" fill="#e6f4fb" stroke="#a9cfe0" stroke-width="1" transform="rotate(-12 20.5 22.1)"/>
-    <rect x="25" y="20.4" width="4.6" height="4.6" rx="1" fill="#e6f4fb" stroke="#a9cfe0" stroke-width="1" transform="rotate(10 27.3 22.7)"/>
-    <path d="M19 29h10M20 33h8" stroke="#cfe7f1" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="33.4" cy="18" r="1.2" fill="#9fd4e8"/>
-  </svg>`
+/* ---------- 2D 일러스트 에셋 (assets/) ---------- */
+const FOOD_ASSETS = {
+  beer:    'assets/food-beer.webp',
+  chicken: 'assets/food-chicken.webp',
+  tteok:   'assets/food-tteok.webp',
+  eomuk:   'assets/food-odeng.webp',
+  mulhoe:  'assets/food-mulhoe.webp'
+};
+const ASSET = {
+  fans: ['assets/fan-1.webp', 'assets/fan-2.webp', 'assets/fan-3.webp', 'assets/fan-4.webp'],
+  staff: 'assets/staff-1.webp',
+  food: m => FOOD_ASSETS[m]
 };
 
-/* ---------- 조리대 장비 아트 (실제 기구 느낌) ---------- */
+/* ---------- 메뉴 아이콘 (말풍선 · 트레이) ---------- */
+const ITEM_ICONS = {
+  beer:    `<img class="im" src="${ASSET.food('beer')}" alt="" draggable="false">`,
+  chicken: `<img class="im" src="${ASSET.food('chicken')}" alt="" draggable="false">`,
+  tteok:   `<img class="im" src="${ASSET.food('tteok')}" alt="" draggable="false">`,
+  eomuk:   `<img class="im" src="${ASSET.food('eomuk')}" alt="" draggable="false">`,
+  mulhoe:  `<img class="im" src="${ASSET.food('mulhoe')}" alt="" draggable="false">`
+};
+
+/* ---------- 조리대 메뉴 아트 ---------- */
 const STATION_ART = {
-  beer: `<svg viewBox="0 0 80 56" aria-hidden="true">
-    <ellipse cx="40" cy="52" rx="31" ry="3.4" fill="rgba(90,55,20,.18)"/>
-    <rect x="27" y="8" width="19" height="30" rx="3.5" fill="#cfd7e0" stroke="#6b7f92" stroke-width="1.6"/>
-    <rect x="29.6" y="10.6" width="5" height="24" rx="2.5" fill="#eef3f8" opacity=".9"/>
-    <rect x="38" y="10.6" width="3" height="24" rx="1.5" fill="#aebbc8" opacity=".8"/>
-    <rect x="34.5" y="0.6" width="6" height="10" rx="3" fill="#b0392c" stroke="#7a2418" stroke-width="1.4"/>
-    <rect x="46" y="26" width="10" height="6" rx="2.6" fill="#9aa5b1" stroke="#5f6b78" stroke-width="1.3"/>
-    <rect x="47" y="31" width="4" height="3" rx="1.2" fill="#8b96a2"/>
-    <path d="M50 33h15l-1.8 15a3.2 3.2 0 0 1-3.2 2.8h-4.8a3.2 3.2 0 0 1-3.2-2.8z" fill="#f7bf4a" stroke="#8a5a10" stroke-width="1.5"/>
-    <path d="M51.4 40h12.4l-1 8h-10.4z" fill="#e9a52e" opacity=".55"/>
-    <circle cx="54.4" cy="33.6" r="3.2" fill="#fffdf4" stroke="#e3d5b6" stroke-width=".9"/>
-    <circle cx="58.6" cy="32.2" r="3.8" fill="#fffdf4" stroke="#e3d5b6" stroke-width=".9"/>
-    <circle cx="62.6" cy="34" r="2.8" fill="#fffdf4" stroke="#e3d5b6" stroke-width=".9"/>
-    <g class="st-fizz"><circle cx="55" cy="30" r="1.1" fill="#fff"/><circle cx="60" cy="29" r=".9" fill="#fff"/></g>
-    <path d="M16 46h9M69 20h6" stroke="rgba(90,55,20,.25)" stroke-width="2" stroke-linecap="round"/>
-  </svg>`,
-  chicken: `<svg viewBox="0 0 80 56" aria-hidden="true">
-    <ellipse cx="40" cy="53" rx="31" ry="3" fill="rgba(90,55,20,.18)"/>
-    <path d="M12 30h56l-4 20a3 3 0 0 1-3 2.4H19a3 3 0 0 1-3-2.4z" fill="#c3ccd6" stroke="#6b7f92" stroke-width="1.7"/>
-    <path d="M12 30h56l-1 5H13z" fill="#dfe6ec"/>
-    <ellipse cx="40" cy="30" rx="27" ry="4.6" fill="#e0a52e" stroke="#a5701a" stroke-width="1.3"/>
-    <g>
-      <circle cx="28" cy="28" r="6.4" fill="#c47f3a" stroke="#8a5010" stroke-width="1.5"/>
-      <circle cx="40" cy="26" r="7" fill="#d99a52" stroke="#8a5010" stroke-width="1.5"/>
-      <circle cx="52" cy="28.4" r="6" fill="#c47f3a" stroke="#8a5010" stroke-width="1.5"/>
-      <circle cx="34" cy="31" r="5.4" fill="#e0a860" stroke="#8a5010" stroke-width="1.4"/>
-      <circle cx="46" cy="31.6" r="5" fill="#d08c45" stroke="#8a5010" stroke-width="1.4"/>
-    </g>
-    <g class="st-fizz"><circle cx="22" cy="22" r="1.4" fill="#fff8d8" opacity=".9"/><circle cx="58" cy="20" r="1.1" fill="#fff8d8" opacity=".8"/></g>
-    <path d="M20 32v-12a4 4 0 0 1 8 0v12" fill="none" stroke="#8b96a2" stroke-width="2.4"/>
-    <path d="M52 32v-12a4 4 0 0 1 8 0v12" fill="none" stroke="#8b96a2" stroke-width="2.4"/>
-    <rect x="30" y="42" width="20" height="7" rx="2" fill="#2f3a46"/>
-    <text x="40" y="47.4" font-size="4.6" text-anchor="middle" fill="#ffd166" font-family="monospace" font-weight="700">00:12</text>
-    <circle cx="66" cy="36" r="2.6" fill="#5cc46f" stroke="#2f9e4f" stroke-width="1"/>
-  </svg>`,
-  tteok: `<svg viewBox="0 0 80 56" aria-hidden="true">
-    <ellipse cx="40" cy="53" rx="32" ry="3" fill="rgba(90,55,20,.18)"/>
-    <path d="M8 24h64c0 12.6-9 20-32 20S8 36.6 8 24z" fill="#4c5563" stroke="#2c3340" stroke-width="1.8"/>
-    <ellipse cx="40" cy="24" rx="32" ry="7.6" fill="#3a424f" stroke="#2c3340" stroke-width="1.6"/>
-    <ellipse cx="40" cy="23.4" rx="28" ry="6" fill="#d63b2f" stroke="#a52a20" stroke-width="1.4"/>
-    <ellipse cx="40" cy="22.8" rx="25.4" ry="4.8" fill="#e85342"/>
-    <rect x="24" y="19.6" width="12" height="6" rx="3" fill="#fff6e8" transform="rotate(-8 30 22.6)"/>
-    <rect x="37" y="22.4" width="12" height="6" rx="3" fill="#ffeedd" transform="rotate(6 43 25.4)"/>
-    <rect x="30" y="16" width="10" height="5.4" rx="2.7" fill="#fffaf2" transform="rotate(3 35 18.7)"/>
-    <rect x="49" y="18.6" width="6.4" height="5.4" rx="2.4" fill="#fdf3df" transform="rotate(-12 52.2 21.3)"/>
-    <path d="M12 26q2.6-1.6 5 .2M62 27.6q2.6 1.4 4.6-.4" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".6"/>
-    <g transform="rotate(24 60 12)">
-      <rect x="57.6" y="0.6" width="4.4" height="18" rx="2.2" fill="#c58a4e" stroke="#7a4c22" stroke-width="1.2"/>
-      <ellipse cx="59.8" cy="18.4" rx="5" ry="3" fill="#c58a4e" stroke="#7a4c22" stroke-width="1.2"/>
-    </g>
-    <g class="st-steam"><path d="M22 14q3-4 0-8M40 12q3-4 0-8M56 15q3-4 0-8" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".55"/></g>
-    <path d="M28 44q3-3 6 0M46 44q3-3 6 0" stroke="#7f8fa3" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <path d="M31 48q9 5 18 0" stroke="#8fb3ff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".75"/>
-  </svg>`,
-  eomuk: `<svg viewBox="0 0 80 56" aria-hidden="true">
-    <ellipse cx="40" cy="53" rx="30" ry="3" fill="rgba(90,55,20,.18)"/>
-    <path d="M12 26h56c0 11.6-8 18-28 18s-28-6.4-28-18z" fill="#cfd7e0" stroke="#6b7f92" stroke-width="1.8"/>
-    <ellipse cx="40" cy="26" rx="28" ry="6.6" fill="#b9c4d0" stroke="#6b7f92" stroke-width="1.5"/>
-    <ellipse cx="40" cy="26" rx="24.4" ry="5.2" fill="#f0dca8" stroke="#c9b078" stroke-width="1.2"/>
-    <g transform="rotate(-12 30 22)">
-      <rect x="28.6" y="2" width="2.6" height="24" rx="1.3" fill="#c9a26a"/>
-      <rect x="23.6" y="7" width="12.6" height="6.6" rx="2.4" fill="#f6d79c" stroke="#c79a55" stroke-width="1.2"/>
-      <rect x="23.6" y="15" width="12.6" height="6.6" rx="2.4" fill="#f6d79c" stroke="#c79a55" stroke-width="1.2"/>
-    </g>
-    <g transform="rotate(9 52 22)">
-      <rect x="50.6" y="4" width="2.6" height="22" rx="1.3" fill="#c9a26a"/>
-      <rect x="45.6" y="9" width="12.6" height="6.6" rx="2.4" fill="#f6d79c" stroke="#c79a55" stroke-width="1.2"/>
-      <rect x="45.6" y="17" width="12.6" height="6.6" rx="2.4" fill="#f6d79c" stroke="#c79a55" stroke-width="1.2"/>
-    </g>
-    <path d="M8 26h-5a3 3 0 0 1 0-6h5M72 26h5a3 3 0 0 0 0-6h-5" fill="none" stroke="#8b96a2" stroke-width="2.6"/>
-    <g class="st-steam"><path d="M26 12q3.4-4.6 0-9M44 10q3.4-4.6 0-9M60 13q3.4-4.6 0-9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".5"/></g>
-    <path d="M22 30q4 3.4 8 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".6"/>
-  </svg>`,
-  mulhoe: `<svg viewBox="0 0 80 56" aria-hidden="true">
-    <ellipse cx="40" cy="53" rx="29" ry="3" fill="rgba(90,55,20,.18)"/>
-    <rect x="14" y="12" width="52" height="34" rx="5" fill="#e7f5fb" stroke="#7fa8bd" stroke-width="1.7" opacity=".95"/>
-    <path d="M14 18h52" stroke="#b9dbe9" stroke-width="1.4"/>
-    <rect x="18" y="15" width="44" height="4" rx="2" fill="#cfeaf5"/>
-    <path d="M29 24h22l-2.6 17a3 3 0 0 1-3 2.6h-10.8a3 3 0 0 1-3-2.6z" fill="#f5fbff" stroke="#7fa8bd" stroke-width="1.4"/>
-    <ellipse cx="40" cy="24.6" rx="11" ry="3" fill="#e6f4fb" stroke="#a9cfe0" stroke-width="1"/>
-    <ellipse cx="40" cy="24.4" rx="8.4" ry="2.2" fill="#d94b3d"/>
-    <path d="M33 24.6q2-2.2 4.4-.4M41 24.2q2-2.2 4.2-.4" stroke="#fff6e2" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-    <rect x="34" y="29" width="5.2" height="5.2" rx="1.1" fill="#e6f4fb" stroke="#a9cfe0" stroke-width="1" transform="rotate(-14 36.6 31.6)"/>
-    <rect x="41" y="30" width="4.8" height="4.8" rx="1.1" fill="#e6f4fb" stroke="#a9cfe0" stroke-width="1" transform="rotate(12 43.4 32.4)"/>
-    <path d="M24 42h32" stroke="#c6e3ef" stroke-width="2" stroke-linecap="round"/>
-    <path d="M57 8l1.6 3.2 3.4.5-2.5 2.4.6 3.4-3.1-1.6-3.1 1.6.6-3.4-2.5-2.4 3.4-.5z" fill="#bfe6f7" stroke="#7fa8bd" stroke-width="1" stroke-linejoin="round"/>
-    <g class="st-steam"><path d="M62 22q2.6-3.4 0-6.6M67 30q2.6-3.4 0-6.6" stroke="#bfe6f7" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/></g>
-  </svg>`
+  beer:    `<img class="st-img" src="${ASSET.food('beer')}" alt="" draggable="false">`,
+  chicken: `<img class="st-img" src="${ASSET.food('chicken')}" alt="" draggable="false">`,
+  tteok:   `<img class="st-img" src="${ASSET.food('tteok')}" alt="" draggable="false">`,
+  eomuk:   `<img class="st-img" src="${ASSET.food('eomuk')}" alt="" draggable="false">`,
+  mulhoe:  `<img class="st-img" src="${ASSET.food('mulhoe')}" alt="" draggable="false">`
 };
 
 /* ---------- 스테이지 (1: 4메뉴 / 2~5: 5메뉴) ---------- */
@@ -1053,9 +897,10 @@ const FAN_COLORS = ['#2f6fc4', '#d2503c', '#35a05a', '#e8a92c', '#7a5cd6', '#23a
 const SKINS = ['#ffd9b8', '#f7c79f', '#e6ad82'];
 const HAIRS = ['#33241a', '#4a3222', '#1f1a16', '#6b4a2a'];
 
-function makeLook(usedCaps) {
-  const pool = FAN_COLORS.filter(c => !(usedCaps || []).includes(c));
+function makeLook(usedFans) {
+  const pool = FAN_COLORS.filter(c => !(usedFans || []).includes(c));
   const cap = pick(pool.length ? pool : FAN_COLORS);
+  const fanPool = [1, 2, 3, 4].filter(n => !(usedFans || []).includes(n));
   return {
     cap, capD: shade(cap, -22),
     jersey: cap, jerseyD: shade(cap, -22),
@@ -1063,6 +908,7 @@ function makeLook(usedCaps) {
     skin: pick(SKINS),
     stick: pick(['#ffd166', '#fff6e2', '#ff9b4a', '#7fd3ff']),
     style: Math.floor(Math.random() * 3),
+    fan: pick(fanPool.length ? fanPool : [1, 2, 3, 4]),
     glasses: Math.random() < 0.18,
     num: 1 + Math.floor(Math.random() * 99)
   };
@@ -1076,144 +922,20 @@ function shade(hex, amt) {
 }
 
 function customerSVG(l, mood) {
-  const g = l;
-  /* eyes */
-  let eyes;
-  if (mood === 'angry') {
-    eyes = `<path d="M28 35.5l7.4 2.6M56 35.5l-7.4 2.6" stroke="#33241a" stroke-width="2" stroke-linecap="round"/>
-      <ellipse cx="33.4" cy="41.6" rx="2.5" ry="2.9" fill="#2b2318"/>
-      <ellipse cx="50.6" cy="41.6" rx="2.5" ry="2.9" fill="#2b2318"/>`;
-  } else if (mood === 'happy') {
-    eyes = `<path d="M29.6 41.4q3.8-4.8 7.6 0" stroke="#2b2318" stroke-width="2.3" fill="none" stroke-linecap="round"/>
-      <path d="M47 41.4q3.8-4.8 7.6 0" stroke="#2b2318" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
-  } else {
-    eyes = `<ellipse cx="33.4" cy="41" rx="3.3" ry="4" fill="#2b2318"/>
-      <ellipse cx="50.6" cy="41" rx="3.3" ry="4" fill="#2b2318"/>
-      <circle cx="34.5" cy="39.6" r="1.1" fill="#fff"/><circle cx="51.7" cy="39.6" r="1.1" fill="#fff"/>`;
-  }
-  /* mouth */
-  let mouth;
-  if (mood === 'angry') {
-    mouth = `<ellipse cx="42" cy="51.6" rx="4.6" ry="3.8" fill="#a83024"/>
-      <path d="M38.4 50h7.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`;
-  } else if (mood === 'happy') {
-    mouth = `<path d="M35.6 48.4q6.4 8.4 12.8 0z" fill="#b8402f"/>
-      <path d="M39.6 53.4q2.4 2 4.8 0" fill="#ff9b96"/>`;
-  } else {
-    mouth = `<path d="M37.8 50.4q4.2 3.6 8.4 0" stroke="#b8402f" stroke-width="2.1" fill="none" stroke-linecap="round"/>`;
-  }
-  const sweat = mood === 'angry'
-    ? `<path d="M65 30c2.6 3.6 2.6 5.6.2 5.6s-2.6-2-.2-5.6z" fill="#7fd3ff" stroke="#3aa6d8" stroke-width=".7"/>`
-    : '';
-  const blush = `<ellipse cx="27" cy="47.6" rx="4.6" ry="2.6" fill="#ff8f7a" opacity=".45"/>
-    <ellipse cx="57" cy="47.6" rx="4.6" ry="2.6" fill="#ff8f7a" opacity=".45"/>`;
-  const glasses = g.glasses
-    ? `<g fill="none" stroke="#3a2a18" stroke-width="1.3"><circle cx="33.4" cy="41" r="6.2"/><circle cx="50.6" cy="41" r="6.2"/><path d="M39.6 40.4q2.4-1.4 4.8 0M27.2 39.4l-3.6-1M56.8 39.4l3.6-1"/></g>`
-    : '';
-  /* hair */
-  let hairBack = '', hairFront = '';
-  if (g.style === 1) {
-    hairBack = `<path d="M17.4 44q-3-33 24.6-33t24.6 33v15q-4 3-7.2 0V41H24.6v18q-3.2 3-7.2 0z" fill="${g.hair}"/>`;
-  } else if (g.style === 2) {
-    hairBack = `<path d="M62 30q10 4 9 16t-8 18q-4-2-3-8t-4-18z" fill="${g.hair}"/><circle cx="63" cy="46" r="2.4" fill="${g.capD}"/>`;
-  }
-  hairFront = `<path d="M20.4 33.6q-1.6 7.4 1.4 9.6 2.8-2.2 2.6-9.6z" fill="${g.hair}"/>
-    <path d="M63.6 33.6q1.6 7.4-1.4 9.6-2.8-2.2-2.6-9.6z" fill="${g.hair}"/>`;
-  /* jersey */
-  const jersey = `<path d="M24.6 66q17.4-7.4 34.8 0l-2.4 30H27z" fill="${g.jersey}" stroke="${g.jerseyD}" stroke-width="1.4"/>
-    <path d="M24.6 66l-6.4 12.6 6.4 3.6 5-12z" fill="${g.jerseyD}"/>
-    <path d="M59.4 66l6.4 12.6-6.4 3.6-5-12z" fill="${g.jerseyD}"/>
-    <path d="M36.4 63.6l5.6 8 5.6-8z" fill="#fff8ec"/>
-    <path d="M42 71v24" stroke="#fff8ec" stroke-width="1.6" opacity=".9"/>
-    <circle cx="42" cy="78" r="1.3" fill="#fff8ec"/><circle cx="42" cy="86" r="1.3" fill="#fff8ec"/>
-    <path d="M31.6 71.4l1.4 3.2 3.4.4-2.6 2.4.7 3.4-2.9-1.7-2.9 1.7.7-3.4-2.6-2.4 3.4-.4z" fill="#fff8ec" opacity=".92"/>`;
-  const stick = `<g transform="translate(17 46) rotate(-13)">
-      <rect x="-4" y="-34" width="8" height="38" rx="4" fill="${g.stick}" stroke="${shade(g.stick, -40)}" stroke-width="1.2"/>
-      <rect x="-4" y="-27" width="8" height="5" fill="rgba(255,255,255,.78)"/>
-      <rect x="-4" y="-18" width="8" height="5" fill="rgba(255,255,255,.5)"/>
-      <rect x="-4.6" y="-6" width="9.2" height="9" rx="3" fill="#7a4c22"/>
-      <path d="M0 -40l1.4 4.2 4.2 1.4-4.2 1.4L0 -28.8l-1.4-4.2-4.2-1.4 4.2-1.4z" fill="#fff6c4"/>
-    </g>
-    <circle cx="17.2" cy="46.6" r="4.2" fill="${g.skin}" stroke="${shade(g.skin, -26)}" stroke-width=".9"/>`;
-  return `<svg viewBox="0 0 84 96" aria-hidden="true">
-    <ellipse cx="42" cy="92.4" rx="20" ry="2.8" fill="rgba(25,20,10,.22)"/>
-    ${hairBack}
-    ${jersey}
-    <path d="M27 66.6q-7.4-8.6-9.6-19.4" stroke="${g.skin}" stroke-width="6.6" stroke-linecap="round" fill="none"/>
-    <path d="M58.4 66.8q5 8.4 8.4 15" stroke="${g.skin}" stroke-width="6.8" stroke-linecap="round" fill="none"/>
-    <ellipse cx="68.4" cy="85.2" rx="5.2" ry="4" fill="${g.skin}" stroke="${shade(g.skin, -28)}" stroke-width=".9"/>
-    <circle cx="18.2" cy="45" r="4.6" fill="${g.skin}" stroke="${shade(g.skin, -26)}" stroke-width=".8"/>
-    <circle cx="65.8" cy="45" r="4.6" fill="${g.skin}" stroke="${shade(g.skin, -26)}" stroke-width=".8"/>
-    <rect x="36.4" y="58" width="11.2" height="8" rx="3" fill="${shade(g.skin, -18)}"/>
-    <circle cx="42" cy="38.4" r="23.6" fill="${g.skin}"/>
-    ${hairFront}
-    ${blush}${eyes}${glasses}${mouth}${sweat}
-    <path d="M19.8 32.2a22.6 22.6 0 0 1 44.4 0z" fill="${g.cap}" stroke="${g.capD}" stroke-width="1.4"/>
-    <path d="M19.4 32.2q22.6 7.4 45.2 0-2 6.4-22.6 6.4T19.4 32.2z" fill="${g.capD}"/>
-    <circle cx="42" cy="10.6" r="2.4" fill="${g.capD}"/>
-    <circle cx="42" cy="23.4" r="5.2" fill="#fffaf0"/>
-    <path d="M38.2 21.2q3.8 2.2 3.8 4.8t-3.8 4.8" stroke="#c0392b" stroke-width="1" fill="none"/>
-    <path d="M45.8 21.2q-3.8 2.2-3.8 4.8t3.8 4.8" stroke="#c0392b" stroke-width="1" fill="none"/>
-    <ellipse cx="17.6" cy="41" rx="4" ry="3" fill="${g.skin}"/>
-    ${stick}
-  </svg>`;
+  const src = ASSET.fans[((l.fan || 1) - 1) % ASSET.fans.length];
+  return `<img class="ch-img${mood === 'angry' ? ' angry' : ''}" src="${src}" alt="" draggable="false">`;
 }
 
 /* 알바 1호 */
 function staffSVG(tired) {
-  const eye = tired
-    ? `<path d="M19.5 17.6q2.2 2.4 4.4 0M28 17.6q2.2 2.4 4.4 0" stroke="#33241a" stroke-width="1.5" fill="none" stroke-linecap="round"/>`
-    : `<circle cx="21.4" cy="17.4" r="1.6" fill="#2b2318"/><circle cx="29.6" cy="17.4" r="1.6" fill="#2b2318"/>`;
-  return `<svg viewBox="0 0 48 58" aria-hidden="true">
-    <ellipse cx="24" cy="55" rx="13" ry="2.4" fill="rgba(20,15,5,.2)"/>
-    <rect x="17.4" y="40" width="5.4" height="12" rx="2.6" fill="#3a4a63"/>
-    <rect x="25.2" y="40" width="5.4" height="12" rx="2.6" fill="#3a4a63"/>
-    <path d="M12.6 26q11.4-5.4 22.8 0l-2 15H14.6z" fill="#2fa95a"/>
-    <path d="M17 27h14v13H17z" fill="#fffdf5"/>
-    <path d="M18.4 27h11.2v2.4H18.4z" fill="#e3efe0"/>
-    <rect x="9.4" y="26" width="5.2" height="10.6" rx="2.6" fill="#2fa95a"/>
-    <rect x="33.4" y="26" width="5.2" height="10.6" rx="2.6" fill="#2fa95a"/>
-    <circle cx="11.8" cy="37.8" r="2.6" fill="#ffd9b8"/>
-    <circle cx="36.2" cy="37.8" r="2.6" fill="#ffd9b8"/>
-    <circle cx="24" cy="16" r="9.4" fill="#ffd9b8"/>
-    <path d="M15 13.6a9 9 0 0 1 18 0z" fill="#2b6fbf"/>
-    <path d="M15 13.6q9 3.4 18 0-1 3-9 3t-9-3z" fill="#1d4f92"/>
-    <path d="M32.6 12.6h4.4a2.2 2.2 0 0 1 0 4.4h-4.4z" fill="#1d4f92"/>
-    ${eye}
-    <path d="M21.8 21.6q2.2 2 4.4 0" stroke="#b4543b" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-    ${tired ? `<circle cx="14" cy="20" r="1.4" fill="#7fd3ff" opacity=".9"/>` : ''}
-  </svg>`;
+  return `<img class="staff-img${tired ? ' tired' : ''}" src="${ASSET.staff}" alt="" draggable="false">`;
 }
 
 /* 사장님 (로비) */
 function bossSVG() {
-  return `<svg viewBox="0 0 84 96" aria-hidden="true">
-    <ellipse cx="42" cy="92.4" rx="20" ry="2.8" fill="rgba(25,20,10,.22)"/>
-    <path d="M24.6 66q17.4-7.4 34.8 0l-2.4 30H27z" fill="#f2e2c4" stroke="#c9a97d" stroke-width="1.4"/>
-    <path d="M24.6 66l-6.4 12.6 6.4 3.6 5-12z" fill="#e2cda6"/>
-    <path d="M59.4 66l6.4 12.6-6.4 3.6-5-12z" fill="#e2cda6"/>
-    <path d="M30 72h24v24H30z" fill="#b23a2c" opacity=".9"/>
-    <path d="M30 72h24v3H30z" fill="#8e2a1f"/>
-    <path d="M36.4 63.6l5.6 8 5.6-8z" fill="#fff8ec"/>
-    <path d="M26.6 67.4q-5 9.4-7.2 14" stroke="#ffd9b8" stroke-width="6.4" stroke-linecap="round" fill="none"/>
-    <path d="M57.4 67.4q5 8.4 8.4 15" stroke="#ffd9b8" stroke-width="6.8" stroke-linecap="round" fill="none"/>
-    <ellipse cx="68.4" cy="85.2" rx="5.2" ry="4" fill="#ffd9b8" stroke="#e6ad82" stroke-width=".9"/>
-    <circle cx="18.2" cy="45" r="4.6" fill="#ffd9b8" stroke="#e6ad82" stroke-width=".8"/>
-    <circle cx="65.8" cy="45" r="4.6" fill="#ffd9b8" stroke="#e6ad82" stroke-width=".8"/>
-    <rect x="36.4" y="58" width="11.2" height="8" rx="3" fill="#e6ad82"/>
-    <circle cx="42" cy="38.4" r="23.6" fill="#ffd9b8"/>
-    <path d="M20.4 32.6q2.6-11.6 21.6-11.6t21.6 11.6q-4.4-2.6-8.8-1.6-6-4-12.8-1.4-6.2-2.6-12.4 1.4-4.6-1-9.2 1.6z" fill="#33241a"/>
-    <path d="M20.6 30.4h42.8v5.2H20.6z" fill="#b23a2c" transform="rotate(-2 42 33)"/>
-    <path d="M58 29.4l8 4-8 3.6z" fill="#8e2a1f" transform="rotate(-2 42 33)"/>
-    <ellipse cx="27" cy="48" rx="4.8" ry="2.8" fill="#ff8f7a" opacity=".4"/>
-    <ellipse cx="57" cy="48" rx="4.8" ry="2.8" fill="#ff8f7a" opacity=".4"/>
-    <path d="M29.6 41.4q3.8-4.8 7.6 0" stroke="#2b2318" stroke-width="2.3" fill="none" stroke-linecap="round"/>
-    <path d="M47 41.4q3.8-4.8 7.6 0" stroke="#2b2318" stroke-width="2.3" fill="none" stroke-linecap="round"/>
-    <path d="M35.6 48.4q6.4 8.4 12.8 0z" fill="#b8402f"/>
-    <path d="M39.6 53.4q2.4 2 4.8 0" fill="#ff9b96"/>
-    <path d="M63 20c2.6 3.6 2.6 5.6.2 5.6s-2.6-2-.2-5.6z" fill="#7fd3ff" opacity=".0"/>
-  </svg>`;
+  return `<img class="boss-img" src="${ASSET.staff}" alt="" draggable="false">`;
 }
+
 
 /* =========================================================
    게임 상태
@@ -1566,8 +1288,8 @@ function renderHUD() {
    ========================================================= */
 function spawnCustomer(idx) {
   const cfg = Game.cfg;
-  const usedCaps = Game.customers.filter(Boolean).map(c => c.look.cap);
-  const look = makeLook(usedCaps);
+  const usedFans = Game.customers.filter(Boolean).map(c => c.look.fan);
+  const look = makeLook(usedFans);
   const two = Math.random() < (Game.peak.active ? 0.62 : 0.5);
   const items = [];
   const used = new Set();
