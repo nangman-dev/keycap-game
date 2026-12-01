@@ -59,49 +59,33 @@ svg{display:block}
 .ic-in svg{width:100%;height:100%}
 
 /* =========================================================
-   LOBBY
+   LOBBY — 2D 일러스트 대기실 (v4)
    ========================================================= */
-#lobby{background:linear-gradient(180deg,#7fb8dc 0%,#a9d6ea 34%,#d9c39d 46%,#8a5f34 46%,#5c3a1c 100%)}
-.lb-scene{position:absolute;left:0;right:0;top:0;height:44%;overflow:hidden}
-.lb-sky{position:absolute;inset:0;background:linear-gradient(180deg,#8ecff2 0%,#bfe6f7 62%,#eaf7ff 100%)}
-.lb-sun{position:absolute;top:88px;right:26px;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fffde6,#ffe066 62%,#ffcf3f);box-shadow:0 0 28px rgba(255,224,102,.85)}
-.lb-cloud{position:absolute;height:16px;background:#fff;border-radius:999px;opacity:.95}
-.lb-cloud::before,.lb-cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
-.lb-cloud.a{width:60px;top:36px;left:-80px;animation:drift 36s linear infinite}
-.lb-cloud.a::before{width:26px;height:26px;top:-11px;left:12px}
-.lb-cloud.a::after{width:19px;height:19px;top:-7px;left:36px}
-.lb-cloud.b{width:44px;top:126px;left:-110px;animation:drift 50s linear infinite 7s;opacity:.75}
-.lb-cloud.b::before{width:20px;height:20px;top:-9px;left:9px}
-@keyframes drift{from{transform:translateX(0)}to{transform:translateX(560px)}}
-.lb-stands{position:absolute;left:0;right:0;top:52%;height:34%;background:linear-gradient(180deg,#3b4a63,#26324a);overflow:hidden}
-.lb-stands svg{width:100%;height:100%}
-.lb-wall{position:absolute;left:0;right:0;top:86%;height:5%;background:linear-gradient(180deg,#2a7a48,#1d5c35);border-top:3px solid #f0c05a}
-.lb-grass{position:absolute;left:0;right:0;top:91%;bottom:0;background:repeating-linear-gradient(90deg,#63b95a 0 22px,#59ac50 22px 44px)}}
-.lb-roof{position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(180deg,#8a5a2b,#5f3a1c);box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:3}
-.lb-awning{position:absolute;left:0;right:0;top:8px;height:20px;z-index:3;
-  background:repeating-linear-gradient(90deg,#c0392b 0 20px,#a82f22 20px 40px);box-shadow:0 4px 10px rgba(60,20,10,.35)}
-.lb-awning::after{content:"";position:absolute;left:0;right:0;top:20px;height:9px;
-  background-image:radial-gradient(circle at 10px 0,#b23a2c 9px,transparent 9.5px);background-size:20px 9px;background-repeat:repeat-x}
-.lb-sign{position:absolute;top:14px;left:50%;transform:translateX(-50%) rotate(-1deg);z-index:5;
+#lobby{background:#2f1d0f}
+.lb-scene{position:absolute;left:0;right:0;top:0;height:44%;overflow:hidden;background:#8fcbe8}
+.lb-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block;pointer-events:none;-webkit-user-drag:none}
+.lb-scene::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:linear-gradient(180deg,rgba(46,26,10,.30) 0%,rgba(46,26,10,.03) 13%,rgba(255,244,220,0) 46%,rgba(255,240,214,.20) 72%,rgba(253,243,225,.84) 91%,#f7e8cf 100%)}
+.lb-sign{position:absolute;top:11px;left:50%;transform:translateX(-50%) rotate(-1deg);z-index:5;
   padding:5px 18px 6px;border-radius:7px;border:2.5px solid #7a4c22;
   background:linear-gradient(180deg,#cf9250 0%,#b1783a 55%,#9a6329 100%);
-  box-shadow:0 4px 0 #5f3a1c,0 8px 16px rgba(40,20,5,.4),inset 0 2px 0 rgba(255,230,190,.45)}
+  box-shadow:0 4px 0 #5f3a1c,0 8px 16px rgba(40,20,5,.45),inset 0 2px 0 rgba(255,230,190,.45)}
 .lb-sign b{font-size:clamp(16px,5vw,20px);font-weight:900;letter-spacing:-.8px;color:#fff6e0;text-shadow:0 2px 0 #7a4a1e,0 1px 0 #7a4a1e}
 .lb-sign .sb{position:absolute;width:9px;height:9px;border-radius:50%;background:#f7f0dd;box-shadow:inset 0 0 0 1.5px #c0392b}
 .lb-sign .sb.l{left:6px;top:50%;margin-top:-4.5px}
 .lb-sign .sb.r{right:6px;top:50%;margin-top:-4.5px}
-.lb-hero{position:absolute;right:6px;bottom:0;z-index:4;display:flex;align-items:flex-end;gap:2px;padding-bottom:0}
-.lb-hero .hc-svg{width:104px;height:120px}
-.lb-hero .hc-svg svg{width:100%;height:100%}
-.lb-hero .hc-svg img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;
-  filter:drop-shadow(0 4px 6px rgba(40,20,5,.35))}
-.lb-bubble{position:relative;background:#fffaf0;border:2px solid #d8b98d;border-radius:10px;padding:5px 8px;font-size:9.5px;font-weight:900;color:#5b3a1c;line-height:1.3;box-shadow:0 3px 8px rgba(60,30,10,.22);margin-bottom:54px;white-space:nowrap;transform:rotate(-2deg)}
+.lb-brand{position:absolute;left:36px;top:94px;z-index:4;max-width:76%}
+.lb-kicker{display:inline-flex;align-items:center;gap:4px;background:rgba(74,44,17,.88);color:#ffe9c4;font-weight:900;font-size:10px;padding:3px 8px;border-radius:999px;letter-spacing:.2px;border:1px solid rgba(255,220,170,.35);box-shadow:0 2px 6px rgba(30,15,5,.35)}
+.lb-brand h1{margin:7px 0 4px;font-size:26px;line-height:1.06;letter-spacing:-1.4px;color:#fff8ec;
+  text-shadow:0 2px 0 #8a5222,0 3px 0 #8a5222,0 1px 0 #6b3f18,-1px 0 0 #8a5222,1px 0 0 #8a5222,0 7px 14px rgba(30,15,5,.45)}
+.lb-brand p{display:inline-block;margin:0;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:900;color:#4a2c17;letter-spacing:-.2px;
+  background:rgba(255,250,238,.82);box-shadow:0 2px 6px rgba(30,15,5,.22)}
+.lb-hero{position:absolute;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;gap:0}
+.lb-hero .hc-svg{width:clamp(92px,26vw,120px);height:auto;line-height:0}
+.lb-hero .hc-svg img{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(25,12,4,.45))}
+.lb-bubble{position:relative;background:#fffaf0;border:2px solid #d8b98d;border-radius:10px;padding:5px 10px;font-size:9.5px;font-weight:900;color:#5b3a1c;line-height:1.3;box-shadow:0 3px 8px rgba(60,30,10,.28);margin-bottom:66px;white-space:nowrap;transform:rotate(-2deg)}
 .lb-bubble::after{content:"";position:absolute;right:-4px;bottom:9px;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:6px solid #fffaf0}
-.lb-brand{position:absolute;left:14px;top:56px;z-index:4}
-.lb-kicker{display:inline-flex;align-items:center;gap:4px;background:rgba(90,58,28,.82);color:#ffe9c4;font-weight:900;font-size:10px;padding:3px 8px;border-radius:999px;letter-spacing:.3px;border:1px solid rgba(255,220,170,.3)}
-.lb-brand h1{margin:7px 0 3px;font-size:27px;line-height:1.06;letter-spacing:-1.4px;color:#3c2410;text-shadow:0 2px 0 rgba(255,255,255,.6),0 5px 14px rgba(60,30,10,.3)}
-.lb-brand p{margin:0;font-size:11.5px;font-weight:900;color:#5a3a1c;text-shadow:0 1px 0 rgba(255,255,255,.5)}
-.lb-wallet{position:absolute;top:15px;right:9px;z-index:6}
+.lb-wallet{position:absolute;top:14px;right:9px;z-index:6}
 .lb-sheet{position:absolute;left:0;right:0;top:44%;bottom:0;z-index:6;display:flex;flex-direction:column;padding:0 0 0;
   background:linear-gradient(180deg,#a9713a 0,#8a5a2b 6px,#7d5028 100%);border-radius:18px 18px 0 0;
   box-shadow:0 -8px 22px rgba(30,15,5,.45),inset 0 2px 0 rgba(255,225,180,.35)}
@@ -110,7 +94,7 @@ svg{display:block}
   background:linear-gradient(180deg,#fdf3e1,#f7e8cf);border-radius:12px;box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 rgba(150,110,60,.25),0 2px 6px rgba(40,20,5,.25)}
 .lb-grip{width:36px;height:4px;border-radius:99px;background:#c9a97d;margin:0 auto 7px;flex:0 0 auto}
 .stage-list{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:2px}
-.stage-card{display:flex;align-items:center;gap:8px;flex:1 1 0;max-height:64px;min-height:44px;background:linear-gradient(180deg,#fffdf7,#fff6e6);border-radius:11px;padding:6px 9px;text-align:left;box-shadow:0 2px 0 #e0c8a4,0 3px 8px rgba(90,55,20,.12);border:2px solid transparent;transition:transform .12s ease,box-shadow .12s ease}
+.stage-card{display:flex;align-items:center;gap:8px;flex:1 1 0;max-height:88px;min-height:44px;background:linear-gradient(180deg,#fffdf7,#fff6e6);border-radius:11px;padding:6px 9px;text-align:left;box-shadow:0 2px 0 #e0c8a4,0 3px 8px rgba(90,55,20,.12);border:2px solid transparent;transition:transform .12s ease,box-shadow .12s ease}
 .stage-card:active{transform:scale(.985)}
 .stage-card.sel{border-color:#e0781f;box-shadow:0 2px 0 #d9b48c,0 5px 14px rgba(200,90,20,.3);background:linear-gradient(180deg,#fff8ea,#fff)}
 .stage-card.lock{background:#f0e6d6;box-shadow:none;border-color:#e8dcc8}
@@ -127,8 +111,10 @@ svg{display:block}
 .sc-lock{width:13px;height:13px;flex:0 0 auto;opacity:.6}
 .sc-lock svg{width:100%;height:100%}
 .lobby-actions{display:flex;gap:6px;margin-top:8px;flex:0 0 auto}
-.lobby-actions .btn{flex:1 1 0}
-.lobby-actions .btn.ghost{flex:0 0 42%;font-size:13px}
+.lobby-actions .btn{flex:1 1 0;min-width:0;padding:11px 3px;font-size:clamp(11.5px,3.1vw,13px);white-space:nowrap;gap:3px;letter-spacing:-.3px}
+.lobby-actions .btn.primary{flex:1.16 1 0;font-size:clamp(13px,3.4vw,14.5px);padding:12px 4px}
+.lb-foot-hint{display:flex;align-items:center;justify-content:center;gap:4px;font-size:9px;font-weight:900;color:#9a7f5c;letter-spacing:-.2px;white-space:nowrap;overflow:hidden}
+.lb-foot-hint b{color:#8a5a2b}
 .lobby-foot{margin-top:6px;display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
 .switch{display:flex;align-items:center;gap:7px;background:#fffdf7;border-radius:10px;padding:5px 9px;font-size:10.5px;font-weight:900;color:#5a3a1c;letter-spacing:-.2px;box-shadow:0 2px 0 #e0c8a4}
 .switch input{position:absolute;opacity:0;width:0;height:0}
@@ -140,33 +126,156 @@ svg{display:block}
 .hint{font-size:9.5px;font-weight:800;color:#9a7f5c;text-align:center;letter-spacing:-.2px}
 
 /* =========================================================
-   SHOP
+   MODAL 공통
    ========================================================= */
-#shop{background:linear-gradient(180deg,#6b421f 0,#8a5a2b 10px,#a9713a 10px,#7d5028 100%)}
-.shop-head{display:flex;align-items:center;gap:7px;padding:10px 10px 8px;flex:0 0 auto}
-.shop-head h2{margin:0;font-size:15px;font-weight:900;letter-spacing:-.5px;flex:1 1 auto;color:#fff2d6;text-shadow:0 2px 0 rgba(60,30,10,.5)}
-.shop-head .wallet{flex:0 0 auto}
-.shop-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 8px calc(10px + env(safe-area-inset-bottom));padding:10px;
-  background:linear-gradient(180deg,#fdf3e1,#f6e6cb);border-radius:12px;box-shadow:inset 0 2px 0 #fff,0 3px 10px rgba(30,15,5,.3)}
-.shop-body h3{margin:12px 0 6px;font-size:11.5px;font-weight:900;color:#8a5a2b;letter-spacing:.3px}
-.shop-body h3:first-child{margin-top:0}
-.up{display:flex;align-items:center;gap:9px;background:#fffdf7;border-radius:12px;padding:9px 10px;margin-bottom:6px;box-shadow:0 2px 0 #e0c8a4,0 3px 8px rgba(90,55,20,.1)}
-.up-ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#fff1d8;flex:0 0 auto}
+.modal{position:absolute;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+  padding:14px 8px calc(14px + env(safe-area-inset-bottom))}
+.modal.on{display:flex}
+.modal-scrim{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(46,26,10,.62),rgba(16,8,2,.82));
+  animation:mdFade .18s ease both}
+@keyframes mdFade{from{opacity:0}to{opacity:1}}
+.modal-card{position:relative;z-index:2;width:100%;max-width:416px;max-height:100%;display:flex;flex-direction:column;
+  border-radius:16px;border:2.5px solid #7a4c22;overflow:hidden;
+  box-shadow:0 14px 34px rgba(0,0,0,.55),0 3px 0 #3f2410,inset 0 2px 0 rgba(255,235,200,.4);
+  animation:mdIn .24s cubic-bezier(.34,1.4,.64,1) both}
+@keyframes mdIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+.md-head{display:flex;align-items:center;gap:7px;padding:8px 9px;flex:0 0 auto;
+  background:linear-gradient(180deg,#a9713a,#7d5028 70%,#6b421f);border-bottom:2px solid #4a2c17;color:#fff2d6}
+.md-ico{width:27px;height:27px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(255,240,210,.16);border:1.5px solid rgba(255,220,170,.35);box-shadow:inset 0 1px 0 rgba(255,240,210,.3)}
+.md-ico svg{width:16px;height:16px}
+.md-tt{flex:1 1 auto;min-width:0}
+.md-tt b{display:block;font-size:14px;font-weight:900;letter-spacing:-.4px;line-height:1.15;text-shadow:0 1px 0 rgba(60,30,10,.6)}
+.md-tt small{display:block;font-size:9px;font-weight:800;color:#f0d6ae;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-wallet{flex:0 0 auto}
+.md-wallet>span{background:rgba(24,12,4,.46);border-color:rgba(255,220,170,.4);font-size:11px;padding:3px 8px}
+.md-close{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(20,10,4,.28);box-shadow:inset 0 1px 0 rgba(255,240,210,.18)}
+.md-close svg{width:12px;height:12px;stroke:#ffe9c4;stroke-width:2.6;fill:none;stroke-linecap:round}
+.md-close:active{transform:translateY(1px)}
+.md-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px;
+  background:linear-gradient(180deg,#fdf3e1,#f6e6cb)}
+
+/* =========================================================
+   골드 상점 모달
+   ========================================================= */
+.gold-card{background:linear-gradient(180deg,#fdf3e1,#f6e6cb)}
+.gold-wallet-note{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.gold-wallet-note .gwn-a{font-size:10px;font-weight:900;color:#8a5a2b;letter-spacing:-.2px}
+.gold-wallet-note .gwn-b{font-size:9px;font-weight:800;color:#a08a68}
+.up{display:flex;align-items:center;gap:8px;background:#fffdf7;border-radius:12px;padding:8px 9px;margin-bottom:7px;
+  box-shadow:0 2px 0 #e0c8a4,0 3px 8px rgba(90,55,20,.1)}
+.up-ico{width:31px;height:31px;border-radius:9px;display:grid;place-items:center;background:#fff1d8;flex:0 0 auto;
+  box-shadow:inset 0 0 0 1.5px rgba(190,150,100,.3)}
 .up-ico svg{width:19px;height:19px}
+.up-mid{flex:1 1 auto;min-width:0}
+.up-name{font-weight:900;font-size:12px;color:#3a2413;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up-name i{font-style:normal;color:#a08a68;font-weight:800;font-size:10px;margin-left:2px}
+.up-eff{display:flex;align-items:center;gap:3px;margin-top:3px;font-size:9.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;overflow:hidden}
+.up-eff .now{color:#8a6a44;background:#f4e7cf;border-radius:6px;padding:1px 5px}
+.up-eff .ar{color:#bfa47f;font-size:8px}
+.up-eff .next{color:#1f7a3d;background:#e1f5e5;border-radius:6px;padding:1px 5px}
+.up-eff .next.max{color:#7a4a00;background:#ffe7ae}
+.up-lv{display:flex;gap:2px;margin-top:4px}
+.up-lv s{width:11px;height:4px;border-radius:2px;background:#e8dcc6;text-decoration:none}
+.up-lv s.on{background:#3aa757}
+.up-buy{flex:0 0 auto;border-radius:9px;padding:5px 8px;font-weight:900;font-size:10.5px;line-height:1.12;
+  background:linear-gradient(180deg,#ffd166,#eaa500);color:#5a3a00;box-shadow:0 2px 0 #b98200;min-width:58px;text-align:center;letter-spacing:-.3px}
+.up-buy .b1{display:block;font-size:9px;font-weight:900;letter-spacing:0}
+.up-buy .b2{display:block;font-size:10.5px;font-variant-numeric:tabular-nums}
+.up-buy:active{transform:translateY(1px)}
+.up-buy[disabled]{background:#e9e0cf;color:#b0a08a;box-shadow:0 2px 0 #d6c8b0;pointer-events:none}
 .buy-ic{display:inline-block;width:10px;height:10px;vertical-align:-1px;margin-right:2px}
 .buy-ic svg{width:100%;height:100%}
-.up-mid{flex:1 1 auto;min-width:0}
-.up-name{font-weight:900;font-size:12.5px;color:#3a2413;letter-spacing:-.3px}
-.up-name i{font-style:normal;color:#a08a68;font-weight:800}
-.up-desc{font-size:10px;font-weight:800;color:#9a7f5c;margin-top:1px}
-.up-lv{display:flex;gap:2px;margin-top:4px}
-.up-lv s{width:13px;height:4px;border-radius:2px;background:#e8dcc6;text-decoration:none}
-.up-lv s.on{background:#3aa757}
-.up-buy{flex:0 0 auto;border-radius:9px;padding:7px 9px;font-weight:900;font-size:11px;background:linear-gradient(180deg,#ffd166,#eaa500);color:#5a3a00;box-shadow:0 2px 0 #b98200;min-width:62px;text-align:center;letter-spacing:-.2px}
-.up-buy:active{transform:translateY(1px)}
-.up-buy.sp{background:linear-gradient(180deg,#8fd6ff,#39a3e0);color:#fff;box-shadow:0 2px 0 #1f6f9e}
-.up-buy[disabled]{background:#e9e0cf;color:#b0a08a;box-shadow:0 2px 0 #d6c8b0;pointer-events:none}
-.shop-note{font-size:10px;font-weight:800;color:#8a6a44;line-height:1.5;margin-top:10px;background:rgba(255,255,255,.65);border-radius:9px;padding:8px 10px}
+.shop-note{font-size:9.5px;font-weight:800;color:#8a6a44;line-height:1.45;margin-top:9px;background:rgba(255,255,255,.7);border-radius:9px;padding:7px 9px;letter-spacing:-.2px}
+.md-foot{display:flex;align-items:center;gap:6px;padding:8px 9px;flex:0 0 auto;background:linear-gradient(180deg,#8a5a2b,#6b421f);border-top:2px solid #4a2c17}
+.md-foot .mf-t{flex:1 1 auto;font-size:9.5px;font-weight:800;color:#f0d6ae;letter-spacing:-.2px;line-height:1.25}
+.md-foot .btn{padding:8px 10px;font-size:11px;border-radius:9px}
+
+/* =========================================================
+   스킬트리 모달 (SP)
+   ========================================================= */
+.sk-card{background:linear-gradient(180deg,#4a3120 0,#38230f 46%,#2a1a0c 100%);border-color:#8a5a2b}
+.sk-card .md-head{background:linear-gradient(180deg,rgba(255,240,210,.12),rgba(255,240,210,0));border-bottom:1.5px solid rgba(255,220,170,.18)}
+.sk-tabs{display:flex;gap:4px;padding:0 8px;flex:0 0 auto}
+.sk-tab{flex:1 1 0;min-width:0;height:31px;border-radius:9px;background:rgba(255,240,210,.07);
+  border:1.5px solid rgba(255,220,170,.18);color:#d9bd94;font-weight:900;font-size:9.5px;letter-spacing:-.4px;
+  display:flex;align-items:center;justify-content:center;gap:3px;padding:0 4px;white-space:nowrap;overflow:hidden;
+  transition:background .16s ease,color .16s ease,transform .12s ease}
+.sk-tab i{font-style:normal;width:13px;height:13px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(0,0,0,.35);font-size:8px;font-weight:900}
+.sk-tab span{overflow:hidden;text-overflow:ellipsis}
+.sk-tab.on{background:linear-gradient(180deg,#f8ebd0,#e3c79b);color:#42260f;border-color:#f0c05a;
+  box-shadow:0 2px 8px rgba(255,200,120,.22),inset 0 1px 0 #fff}
+.sk-tab.on i{background:var(--tone,#c9540c);color:#fff}
+.sk-nav{display:flex;align-items:center;gap:5px;padding:6px 8px 4px;flex:0 0 auto}
+.sk-arrow{width:26px;height:24px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(255,240,210,.1);border:1.5px solid rgba(255,220,170,.24);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.sk-arrow svg{width:9px;height:9px;stroke:#ffe9c4;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sk-arrow[disabled]{opacity:.3}
+.sk-arrow:active{transform:translateY(1px)}
+.sk-nav-mid{flex:1 1 auto;min-width:0;text-align:center;font-size:10px;font-weight:900;color:#ffe9c4;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-nav-mid b{color:#ffd166}
+.sk-nav-mid span{color:#b99b73;font-size:9px;margin-left:4px;font-weight:800}
+.sk-stage{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;margin:0 8px;touch-action:pan-y}
+.sk-viewport{height:100%;overflow:hidden;border-radius:10px}
+.sk-track{display:flex;height:100%;width:100%;transition:transform .28s cubic-bezier(.3,.8,.3,1);will-change:transform}
+.sk-line{flex:0 0 100%;width:100%;height:100%;display:flex;flex-direction:column;min-width:0;
+  padding:6px 5px 4px;overflow-y:auto;overscroll-behavior:contain}
+.sk-line-head{display:flex;flex-direction:column;gap:1px;margin:0 1px 6px;flex:0 0 auto}
+.sk-line-head b{font-size:10.5px;font-weight:900;color:#ffd166;letter-spacing:-.2px}
+.sk-line-head span{font-size:9px;font-weight:800;color:#c9ab83;letter-spacing:-.2px;line-height:1.25}
+.sk-nodes{position:relative;display:flex;flex-direction:column;gap:10px;padding:2px 0 6px 20px;flex:0 0 auto}
+.sk-nodes::before{content:"";position:absolute;left:7px;top:8px;bottom:14px;width:3px;border-radius:2px;
+  background:linear-gradient(180deg,rgba(240,192,90,.35),rgba(240,192,90,.75),rgba(240,192,90,.35));box-shadow:0 0 6px rgba(240,192,90,.35)}
+.sk-node::before{content:"";position:absolute;left:-17px;top:50%;margin-top:-4px;width:8px;height:8px;border-radius:50%;
+  background:#f0c05a;box-shadow:0 0 0 2px #4a3120,0 0 6px rgba(240,192,90,.7)}
+.sk-node{position:relative;display:flex;align-items:center;gap:7px;text-align:left;
+  background:linear-gradient(180deg,#fff8ea,#f2e0c0);border-radius:12px;padding:6px 8px;border:2px solid transparent;
+  box-shadow:0 3px 0 #b58a58,0 5px 10px rgba(16,8,2,.34);min-height:50px;flex:0 0 auto;
+  transition:transform .12s ease,box-shadow .12s ease}
+.sk-node:active{transform:translateY(1px)}
+.sk-node.sel{border-color:#f0a800;box-shadow:0 3px 0 #b58a58,0 0 0 3px rgba(240,168,0,.34),0 5px 12px rgba(16,8,2,.4)}
+.sk-node.locked{background:linear-gradient(180deg,#e4d6c0,#d2c1a4);box-shadow:0 3px 0 #a99a80,0 4px 8px rgba(16,8,2,.24)}
+.sk-node.maxed{background:linear-gradient(180deg,#fff4d4,#ffe2a4)}
+.sk-node-ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
+  background:#fff1d8;box-shadow:inset 0 0 0 1.5px rgba(180,140,90,.32)}
+.sk-node-ic svg{width:16px;height:16px}
+.sk-node.locked .sk-node-ic{background:#efe4d0;opacity:.7}
+.sk-node-mid{flex:1 1 auto;min-width:0}
+.sk-node-name{display:flex;align-items:baseline;gap:4px;font-size:11.5px;font-weight:900;color:#3a2413;
+  letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-node-name i{font-style:normal;font-size:8.5px;font-weight:900;color:#a08a68;flex:0 0 auto}
+.sk-pips{display:flex;gap:2px;margin:3px 0 2px}
+.sk-pips s{flex:1 1 0;max-width:10px;height:4px;border-radius:2px;background:#e2d2b6;text-decoration:none}
+.sk-pips s.on{background:var(--tone,#c9540c)}
+.sk-node-eff{font-size:9px;font-weight:800;color:#8a6a44;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-node.locked .sk-node-eff{color:#a2947d}
+.sk-node-st{flex:0 0 auto;font-size:8px;font-weight:900;color:#8a7a62;background:rgba(255,255,255,.62);
+  border-radius:6px;padding:2px 5px;white-space:nowrap;letter-spacing:-.2px}
+.sk-node-st.can{color:#fff;background:#3a9e56;box-shadow:0 1px 0 #246b36}
+.sk-node-st.max{color:#6b4200;background:#ffd166}
+.sk-detail{flex:0 0 auto;margin:6px 8px 8px;padding:8px 9px;border-radius:12px;
+  background:linear-gradient(180deg,#fffaf0,#f4e4c8);border:2px solid #d8b98d;
+  box-shadow:0 3px 10px rgba(10,5,2,.4),inset 0 2px 0 #fff}
+.skd-top{display:flex;align-items:center;gap:7px}
+.skd-ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;background:#fff1d8;box-shadow:inset 0 0 0 1.5px rgba(180,140,90,.3)}
+.skd-ic svg{width:16px;height:16px}
+.skd-name{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:900;color:#3a2413;letter-spacing:-.4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skd-name em{font-style:normal;font-size:9.5px;font-weight:900;color:#a08a68;margin-left:4px}
+.skd-buy{flex:0 0 auto;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;
+  background:linear-gradient(180deg,#9ade6c,#45a52e);color:#10370a;box-shadow:0 3px 0 #2b7319}
+.skd-buy:active{transform:translateY(1px);box-shadow:0 1px 0 #2b7319}
+.skd-buy[disabled]{background:linear-gradient(180deg,#e8dfcd,#d8cbb4);color:#a8987f;box-shadow:0 3px 0 #c2b39a}
+.skd-eff{display:flex;align-items:center;gap:4px;margin-top:5px;font-size:10px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;overflow:hidden}
+.skd-eff .a{color:#8a6a44;background:#f1e2c6;border-radius:6px;padding:1px 5px}
+.skd-eff .arw{color:#bfa47f;font-size:9px}
+.skd-eff .b{color:#1f7a3d;background:#e1f5e5;border-radius:6px;padding:1px 5px}
+.skd-eff .b.max{color:#7a4a00;background:#ffe7ae}
+.skd-note{margin-top:4px;font-size:9px;font-weight:800;color:#9a7f5c;line-height:1.3;letter-spacing:-.2px}
+.skd-note b{color:#c9540c}
+.skd-note .lack{color:#c0392b}
 
 /* =========================================================
    GAME · HUD
@@ -487,12 +596,26 @@ svg{display:block}
 @media (max-height:700px){
   .lb-scene{height:40%}
   .lb-sheet{top:40%}
-  .lb-brand{top:46px}
+  .lb-brand{top:70px}
   .lb-brand h1{font-size:22px;margin-top:4px}
   .lb-brand p{display:none}
   .lb-kicker{font-size:9px}
-  .lb-hero .hc-svg{width:70px;height:84px}
-  .lb-bubble{margin-bottom:44px;font-size:9px}
+  .lb-hero .hc-svg{width:82px;height:auto}
+  .lb-bubble{margin-bottom:48px;font-size:9px}
+  .lb-sign{top:9px;padding:4px 14px 5px}
+  .modal{padding:10px 6px calc(10px + env(safe-area-inset-bottom))}
+  .md-head{padding:7px 8px}
+  .md-tt b{font-size:13px}
+  .sk-tab{height:28px;font-size:9px}
+  .sk-nav{padding:5px 7px 3px}
+  .sk-line{padding:4px 4px 2px}
+  .sk-line-head{margin-bottom:5px}
+  .sk-nodes{gap:6px}
+  .sk-node{min-height:44px;padding:5px 7px}
+  .sk-detail{padding:7px 8px;margin:4px 7px 7px}
+  .md-body{padding:8px}
+  .up{padding:7px 8px;margin-bottom:6px}
+  .shop-note{font-size:9px;padding:6px 8px;margin-top:7px}
   .lb-sheet-in{padding:6px 7px;margin:6px 7px calc(6px + env(safe-area-inset-bottom))}
   .stage-card{min-height:36px;max-height:44px;padding:3px 8px}
   .sc-name{font-size:12px}
@@ -518,6 +641,9 @@ svg{display:block}
   .lb-wallet .ic{width:11px;height:11px}
   .kb-full{display:none}
   .lb-kicker{font-size:9.5px}
+  .lb-foot-hint{font-size:8.5px}
+  .sk-tab{font-size:9px}
+  .skd-buy{font-size:10.5px;padding:7px 8px}
 }
 @media (max-width:350px){
   .hud-mid{gap:4px}
@@ -536,17 +662,7 @@ svg{display:block}
   <!-- ================= LOBBY ================= -->
   <section id="lobby" class="screen on">
     <div class="lb-scene">
-      <div class="lb-sky">
-        <div class="lb-sun"></div>
-        <div class="lb-cloud a"></div>
-        <div class="lb-cloud b"></div>
-        <div class="city" style="bottom:20%"><s style="height:22%"></s><s style="height:34%"></s><s style="height:26%"></s><s style="height:40%"></s><s style="height:30%"></s><s style="height:24%"></s><s style="height:36%"></s><s style="height:28%"></s></div>
-      </div>
-      <div class="lb-stands"><svg id="crowdLobby" viewBox="0 0 390 120" preserveAspectRatio="none"></svg></div>
-      <div class="lb-wall"></div>
-      <div class="lb-grass"></div>
-      <div class="lb-roof"></div>
-      <div class="lb-awning"></div>
+      <img class="lb-bg" src="assets/bg-stadium.webp" alt="" width="900" height="1200" draggable="false">
       <div class="lb-sign"><span class="sb l"></span><b>홈런 매점</b><span class="sb r"></span></div>
       <div class="lb-brand">
         <div class="lb-kicker">1챕터 · 낮 구장<span class="kb-full"> · 1~5스테이지</span></div>
@@ -567,7 +683,8 @@ svg{display:block}
         <div class="lb-grip"></div>
         <div class="stage-list" id="stageList"></div>
         <div class="lobby-actions">
-          <button id="btnShopLobby" class="btn ghost">상점</button>
+          <button id="btnShopLobby" class="btn ghost">골드 상점</button>
+          <button id="btnSkillLobby" class="btn ghost">스킬트리</button>
           <button id="btnStart" class="btn primary">시작하기</button>
         </div>
         <div class="lobby-foot">
@@ -576,30 +693,8 @@ svg{display:block}
             <span class="slider"></span>
             알바 1호 미리 체험 <small>(4스테이지부터)</small>
           </label>
-          <div class="hint">조리대 탭 → 트레이 → 손님 탭 · 5콤보마다 이닝 피버</div>
+          <div class="lb-foot-hint">조리대 탭 → 트레이 → 손님 탭 · <b>5콤보마다 이닝 피버</b></div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= SHOP ================= -->
-  <section id="shop" class="screen">
-    <header class="shop-head">
-      <button id="btnShopBack" class="btn small ghost">← 로비</button>
-      <h2>상점 · 업그레이드</h2>
-      <div class="wallet">
-        <span><span class="ic" data-ic="coin"></span><b id="shopGold">0</b></span>
-        <span><span class="ic" data-ic="bolt"></span><b id="shopSp">0</b></span>
-      </div>
-    </header>
-    <div class="shop-body">
-      <h3>골드 업그레이드</h3>
-      <div id="goldUpgrades"></div>
-      <h3>SP 스킬 (Lv.1 ~ 3)</h3>
-      <div id="spUpgrades"></div>
-      <div class="shop-note">
-        골드: 조리 속도 · 알바 효율을 영구 강화합니다.<br>
-        SP: 파울볼 · 골든볼 · 도둑을 잡아 모으는 스킬 포인트. 인내심 · 조리 · 수익 스킬에 사용하세요.
       </div>
     </div>
   </section>
@@ -705,11 +800,59 @@ svg{display:block}
       </div>
       <div class="res-actions">
         <button id="btnRetry" class="btn ghost">다시</button>
-        <button id="btnShopRes" class="btn ghost">상점</button>
+        <button id="btnShopRes" class="btn ghost">골드 상점</button>
         <button id="btnNext" class="btn primary">다음 스테이지</button>
       </div>
     </div>
   </section>
+
+  <!-- ================= 골드 상점 (모달) ================= -->
+  <div id="shopModal" class="modal" role="dialog" aria-modal="true" aria-label="골드 상점">
+    <div class="modal-scrim" data-close="shopModal"></div>
+    <div class="modal-card gold-card">
+      <header class="md-head">
+        <span class="md-ico" data-ic="coin"></span>
+        <div class="md-tt"><b>골드 상점</b><small>매장 · 조리기구 · 알바 영구 강화</small></div>
+        <div class="wallet md-wallet"><span><span class="ic" data-ic="coin"></span><b id="shopGold">0</b></span></div>
+        <button class="md-close" data-close="shopModal" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="md-body">
+        <div class="gold-wallet-note">
+          <span class="gwn-a">보유 골드로 레벨업</span>
+          <span class="gwn-b">지금 효과 → 다음 레벨 효과</span>
+        </div>
+        <div id="goldUpgrades"></div>
+        <div class="shop-note">골드는 영업 정산으로 모입니다. 강화 효과는 다음 영업부터 바로 적용됩니다.</div>
+      </div>
+      <footer class="md-foot">
+        <span class="mf-t">SP 스킬은 <b>스킬트리</b>에서 찍습니다</span>
+        <button class="btn small ghost" id="btnShopToSkill">스킬트리 →</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================= 스킬트리 (모달 · SP) ================= -->
+  <div id="skillModal" class="modal" role="dialog" aria-modal="true" aria-label="스킬트리">
+    <div class="modal-scrim" data-close="skillModal"></div>
+    <div class="modal-card sk-card">
+      <header class="md-head">
+        <span class="md-ico" data-ic="bolt"></span>
+        <div class="md-tt"><b>스킬트리</b><small>SP로 배우는 영구 스킬</small></div>
+        <div class="wallet md-wallet"><span><span class="ic" data-ic="bolt"></span><b id="skSp">0</b></span></div>
+        <button class="md-close" data-close="skillModal" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="sk-tabs" id="skTabs"></div>
+      <div class="sk-nav">
+        <button class="sk-arrow" id="skPrev" aria-label="이전 라인"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="sk-nav-mid" id="skNavMid"></div>
+        <button class="sk-arrow" id="skNext" aria-label="다음 라인"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="sk-stage" id="skStage">
+        <div class="sk-viewport"><div class="sk-track" id="skTrack"></div></div>
+      </div>
+      <div class="sk-detail" id="skDetail"></div>
+    </div>
+  </div>
 
   <div id="fx"></div>
   <div id="toast"></div>
@@ -740,7 +883,11 @@ const UI_ICONS = {
   money: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="6.4" width="18.8" height="11.2" rx="2" fill="#a8e3b8" stroke="#3a9e56" stroke-width="1.4"/><circle cx="12" cy="12" r="3.1" fill="#f2fff6" stroke="#3a9e56" stroke-width="1.3"/><path d="M12 10.2v3.6M10.9 11.2h2.2M10.9 12.9h2.2" stroke="#3a9e56" stroke-width="1" stroke-linecap="round"/></svg>`,
   lock: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.4" width="14" height="9.6" rx="2.4" fill="#c6b494"/><path d="M8.4 10.4V8a3.6 3.6 0 0 1 7.2 0v2.4" fill="none" stroke="#c6b494" stroke-width="2"/></svg>`,
   staff: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 10a3.2 3.2 0 1 1 2.2-5.4 3.3 3.3 0 0 1 6.6 0A3.2 3.2 0 1 1 17.5 10v1.6h-11z" fill="#fff" stroke="#b9cbdc" stroke-width="1.4"/><rect x="6.5" y="12" width="11" height="8.4" rx="2" fill="#f4f9ff" stroke="#b9cbdc" stroke-width="1.4"/><path d="M9.6 15.4h4.8" stroke="#b9cbdc" stroke-width="1.3" stroke-linecap="round"/></svg>`,
-  tray: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="7.4" width="18.8" height="9.2" rx="2.4" fill="#c58a4e" stroke="#7a4c22" stroke-width="1.4"/><rect x="5.4" y="9.8" width="5" height="4.4" rx="1" fill="#fff3d8"/><rect x="12" y="9.8" width="5" height="4.4" rx="1" fill="#fff3d8"/></svg>`
+  tray: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="7.4" width="18.8" height="9.2" rx="2.4" fill="#c58a4e" stroke="#7a4c22" stroke-width="1.4"/><rect x="5.4" y="9.8" width="5" height="4.4" rx="1" fill="#fff3d8"/><rect x="12" y="9.8" width="5" height="4.4" rx="1" fill="#fff3d8"/></svg>`,
+  store: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.4l1.6-4.2h14.8L21 9.4z" fill="#ff9b6b" stroke="#b4500c" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 9.4c0 1.5 1.1 2.6 2.5 2.6S8 10.9 8 9.4c0 1.5 1.1 2.6 2.5 2.6S13 10.9 13 9.4c0 1.5 1.1 2.6 2.5 2.6S18 10.9 18 9.4c0 1.5 1.1 2.6 2.5 2.6" fill="none" stroke="#b4500c" stroke-width="1.3"/><path d="M5 12.4v8.2h14v-8.2" fill="#fff3d8" stroke="#b4500c" stroke-width="1.4"/><rect x="9.6\" y="15" width="4.8" height="5.6" rx="1" fill="#c58a4e" stroke="#7a4c22" stroke-width="1.2"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.6v6.1c0 4.2-2.9 7.4-7 9.3-4.1-1.9-7-5.1-7-9.3V5.6z" fill="#9fd8ff" stroke="#2f7fb5" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.6 12.1l2.4 2.5 4.4-4.6" fill="none" stroke="#1f6a99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  spark: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.2 5.6 5.8 1.4-4.4 4 .9 6-4.5-2.8-4.5 2.8.9-6-4.4-4 5.8-1.4z" fill="#ffd166" stroke="#e08a00" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+  chart: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="11" width="4.2" height="9.4" rx="1.2" fill="#8fd6a0" stroke="#2f8a4a" stroke-width="1.2"/><rect x="9.9" y="7" width="4.2" height="13.4" rx="1.2" fill="#ffd166" stroke="#c98a00" stroke-width="1.2"/><rect x="16.4" y="3.4" width="4.2" height="17" rx="1.2" fill="#ff9b6b" stroke="#c9540c" stroke-width="1.2"/></svg>`
 };
 function hydrateIcons(root) {
   (root || document).querySelectorAll('[data-ic]').forEach(n => {
@@ -800,33 +947,117 @@ const STAGES = [
   { n: 5, name: '9회말 · 마지막 영업', target: 330000, menus: ['beer', 'chicken', 'tteok', 'eomuk', 'mulhoe'], customers: 4, patience: 20, spawn: 2.0, drainMul: 1.20, staff: true }
 ];
 
+/* =========================================================
+   스킬트리 데이터 (SP · 3라인)
+   ========================================================= */
+const SKILL_LINES = [
+  {
+    id: 'endure', name: '인내 & 템포', tone: '#e0a500', icon: 'hourglass',
+    tagline: '손님이 더 오래, 더 느긋하게 기다립니다',
+    nodes: [
+      { key: 'patience', name: '든든한 인내심', icon: 'hourglass', max: 10, req: null,
+        costs: [1, 1, 2, 2, 3, 3, 4, 4, 5, 6], label: '손님 인내심', per: 4,
+        desc: '손님 인내심 최대치가 늘어 서두르지 않아도 됩니다.' },
+      { key: 'tempo', name: '대기 게이지 완화', icon: 'clock', max: 10, req: 'patience',
+        costs: [1, 2, 2, 3, 3, 4, 4, 5, 6, 7], label: '게이지 감소', per: -4,
+        desc: '손님 인내심이 줄어드는 속도가 느려집니다.' },
+      { key: 'calm', name: '침착한 응대', icon: 'shield', max: 5, req: 'tempo',
+        costs: [3, 4, 5, 6, 8], label: '도둑 피해', per: -8,
+        desc: '도둑이 훔쳐가는 금액이 줄어듭니다.' }
+    ]
+  },
+  {
+    id: 'cook', name: '조리 & 손맛', tone: '#e2622b', icon: 'pan',
+    tagline: '더 빨리 굽고, 더 뜨겁게 달립니다',
+    nodes: [
+      { key: 'cook', name: '손맛 조리', icon: 'pan', max: 10, req: null,
+        costs: [1, 1, 2, 2, 3, 3, 4, 4, 5, 6], label: '조리 속도', per: 5,
+        desc: '모든 메뉴의 조리 시간이 짧아집니다.' },
+      { key: 'combo', name: '콤보 손맛', icon: 'fire', max: 10, req: 'cook',
+        costs: [2, 2, 3, 3, 4, 4, 5, 5, 6, 7], label: '서빙 팁', per: 6,
+        desc: '콤보로 받는 서빙 팁이 늘어납니다.' },
+      { key: 'fever', name: '이닝 피버', icon: 'spark', max: 5, req: 'combo',
+        costs: [3, 4, 5, 6, 8], label: '피버 지속', per: 6,
+        desc: '5콤보 이닝 피버가 더 오래 지속됩니다.' }
+    ]
+  },
+  {
+    id: 'income', name: '매출 & 구장 수익', tone: '#2f8a4a', icon: 'money',
+    tagline: '한 잔 더, 한 골드 더 챙깁니다',
+    nodes: [
+      { key: 'income', name: '판매 단가', icon: 'money', max: 10, req: null,
+        costs: [1, 1, 2, 2, 3, 3, 4, 4, 5, 6], label: '메뉴 매출', per: 4,
+        desc: '메뉴 판매 금액이 올라갑니다.' },
+      { key: 'peak', name: '피크타임 장사', icon: 'chart', max: 5, req: 'income',
+        costs: [3, 4, 6, 8, 10], label: '피크타임 매출', per: 6,
+        desc: '이닝 교대 피크타임 15초 동안 매출이 더 붙습니다.' },
+      { key: 'gold', name: '구장 수익 정산', icon: 'coin', max: 5, req: 'peak',
+        costs: [3, 4, 6, 8, 10], label: '정산 골드', per: 5,
+        desc: '영업이 끝나고 받는 골드가 늘어납니다.' }
+    ]
+  }
+];
+const SKILL_MAP = {};
+SKILL_LINES.forEach((line, li) => line.nodes.forEach((nd, ni) => {
+  nd.line = li; nd.index = ni; nd.tone = line.tone; nd.lineName = line.name;
+  SKILL_MAP[nd.key] = nd;
+}));
+const SKILL_KEYS = Object.keys(SKILL_MAP);
+function skLv(key) {
+  const nd = SKILL_MAP[key];
+  if (!nd) return 0;
+  return clamp(Math.round(Number(state.skills[key]) || 0), 0, nd.max);
+}
+function skVal(key) { const nd = SKILL_MAP[key]; return nd ? nd.per * skLv(key) : 0; }
+function skEff(key, n) {
+  const nd = SKILL_MAP[key];
+  if (!nd) return '';
+  const v = nd.per * n;
+  return `${nd.label} ${v > 0 ? '+' : ''}${v}%`;
+}
+
 /* ---------- 저장 ---------- */
 const SAVE_KEY = 'bbstore_v1';
+const SAVE_V = 2;
 function defaultState() {
   return {
+    v: SAVE_V,
     gold: 8000, sp: 4,
-    up: { cook: 0, staff: 0 },
-    skills: { patience: 1, cook: 1, income: 1 },
+    up: { store: 0, cook: 0, staff: 0 },
+    skills: {},
     stars: {},
     trial: false,
     sound: true
   };
 }
 let state = defaultState();
+/* v1 저장(bbstore_v1) 호환: 스킬 레벨이 1부터 시작하던 구버전은 0부터로 옮긴다. */
 function load() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
       const s = JSON.parse(raw);
       state = Object.assign(defaultState(), s);
-      state.up = Object.assign({ cook: 0, staff: 0 }, s.up || {});
-      state.skills = Object.assign({ patience: 1, cook: 1, income: 1 }, s.skills || {});
+      state.up = Object.assign({ store: 0, cook: 0, staff: 0 }, s.up || {});
       state.stars = s.stars || {};
+      const legacy = s.v !== SAVE_V;
+      const src = s.skills || {};
+      const sk = {};
+      SKILL_KEYS.forEach(k => {
+        sk[k] = 0;
+        const v = Math.round(Number(src[k]));
+        if (!isFinite(v) || v <= 0) return;
+        sk[k] = clamp(legacy ? v - 1 : v, 0, SKILL_MAP[k].max);
+      });
+      state.skills = sk;
+      state.v = SAVE_V;
+      state.gold = Math.max(0, Math.round(Number(state.gold) || 0));
+      state.sp = Math.max(0, Math.round(Number(state.sp) || 0));
     }
   } catch (e) { /* 저장소를 못 쓰는 환경도 정상 동작 */ }
 }
 function save() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { }
+  try { state.v = SAVE_V; localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { }
 }
 load();
 
@@ -944,7 +1175,7 @@ const Game = {
   running: false, ended: false, paused: false, stageIdx: 0, cfg: STAGES[0],
   t: 0, last: 0, timeLeft: 90,
   sales: 0, combo: 0, bestCombo: 0, runs: 0, maxRuns: 2,
-  feverActive: false, feverUntil: 0,
+  feverActive: false, feverUntil: 0, feverDur: 8,
   tray: [], selected: null,
   customers: [], stations: [],
   staff: { active: false, stamina: 100, tired: false, serveTimer: 0 },
@@ -999,8 +1230,9 @@ function showScreen(id) {
    게임 시작
    ========================================================= */
 function cookSpeedMul() {
-  let m = 1 - 0.08 * (state.up.cook || 0) - 0.08 * ((state.skills.cook || 1) - 1);
-  m = clamp(m, 0.45, 1);
+  /* 골드 조리기구 -8%/Lv + SP 손맛 조리 -5%/Lv */
+  let m = 1 - 0.08 * (state.up.cook || 0) - 0.01 * skVal('cook');
+  m = clamp(m, 0.4, 1);
   if (Game.feverActive) m /= 1.5;
   return m;
 }
@@ -1169,12 +1401,13 @@ function update(dt) {
     }
   }
 
-  /* 손님 인내심 */
-  const patMul = 1 + 0.12 * ((state.skills.patience || 1) - 1);
+  /* 손님 인내심 (매장 확장 + SP 인내 & 템포) */
+  const patMul = (1 + 0.01 * skVal('patience')) * (1 + 0.06 * (state.up.store || 0));
+  const drainMul = Math.max(0.5, 1 + 0.01 * skVal('tempo'));
   for (let i = 0; i < Game.customers.length; i++) {
     const c = Game.customers[i];
     if (!c || c.leaving || c.complete) continue;
-    c.patience -= (100 / (cfg.patience * patMul)) * (Game.peak.active ? 1.15 : 1) * dt;
+    c.patience -= (100 / (cfg.patience * patMul)) * drainMul * (Game.peak.active ? 1.15 : 1) * dt;
     if (c.patience <= 0) {
       c.patience = 0;
       customerLeaves(i, true);
@@ -1263,7 +1496,7 @@ function renderHUD() {
   if (Game.feverActive) {
     const left = Math.max(0, Game.feverUntil - Game.t);
     el.feverBar.classList.add('on');
-    el.feverBar.querySelector('i').style.width = (left / 8 * 100).toFixed(1) + '%';
+    el.feverBar.querySelector('i').style.width = (left / Game.feverDur * 100).toFixed(1) + '%';
     const lab = `이닝 피버 ${left.toFixed(1)}초 · 조리 1.5배`;
     if (hudCache.f !== lab) { el.feverLabel.textContent = lab; hudCache.f = lab; }
   } else {
@@ -1355,9 +1588,10 @@ function serveItem(i, menuId) {
   c.items[idx].served = true;
 
   const base = MENUS[menuId].price;
-  const incomeMul = 1 + 0.06 * ((state.skills.income || 1) - 1);
-  const tipRate = 0.06 + 0.02 * Math.min(Game.combo, 10);
-  const rev = Math.round(base * incomeMul);
+  const incomeMul = 1 + 0.01 * skVal('income');
+  const peakMul = Game.peak.active ? 1 + 0.01 * skVal('peak') : 1;
+  const tipRate = (0.06 + 0.02 * Math.min(Game.combo, 10)) * (1 + 0.01 * skVal('combo'));
+  const rev = Math.round(base * incomeMul * peakMul);
   const tip = Math.round(base * tipRate * (Game.feverActive ? 1.2 : 1));
   Game.sales += rev + tip;
 
@@ -1435,7 +1669,8 @@ function shakeSlot(i) {
    ========================================================= */
 function triggerFever() {
   Game.feverActive = true;
-  Game.feverUntil = Game.t + 8;
+  Game.feverDur = 8 * (1 + 0.01 * skVal('fever'));
+  Game.feverUntil = Game.t + Game.feverDur;
   el.feverGlow.classList.add('on');
   banner('이닝 피버!', `${Game.combo}콤보 · 조리 1.5배 · 팁 +20%`, 'gold');
   Sound.play('fever');
@@ -1681,9 +1916,10 @@ function expireEvent(ev) {
   ev.done = true;
   const r = ev.el.getBoundingClientRect();
   if (ev.type === 'thief' && Game.running && !Game.ended) {
-    Game.stolen += 4000;
-    Game.sales = Math.max(0, Game.sales - 4000);
-    fxText(r.left + r.width / 2, r.top, '-4,000원', 'bad');
+    const loss = Math.round(4000 * (1 + 0.01 * skVal('calm')));
+    Game.stolen += loss;
+    Game.sales = Math.max(0, Game.sales - loss);
+    fxText(r.left + r.width / 2, r.top, `-${fmt(loss)}원`, 'bad');
     toast('도둑이 4,000원을 훔쳐갔어요!');
     Sound.play('steal');
   }
@@ -1782,6 +2018,8 @@ function endGame() {
     gold = Math.round(Game.sales * 0.03) + comboBonus;
     sp = 0;
   }
+  /* SP 구장 수익 정산 +5%/Lv */
+  gold = Math.round(gold * (1 + 0.01 * skVal('gold')));
   state.gold += gold; state.sp += sp;
   save();
 
@@ -1860,68 +2098,229 @@ function renderLobby() {
 }
 
 /* =========================================================
-   상점
+   골드 상점 (매장 · 조리기구 · 알바)
    ========================================================= */
 const GOLD_UP = [
-  { key: 'cook', name: '조리 속도', icon: 'fire', desc: 'Lv.1당 조리 시간 -8%', max: 5, costs: [4000, 8000, 14000, 22000, 32000] },
-  { key: 'staff', name: '알바 효율', icon: 'staff', desc: 'Lv.1당 피로 -10% · 서빙 -8%', max: 5, costs: [5000, 9000, 15000, 23000, 33000] }
-];
-const SP_UP = [
-  { key: 'patience', name: '인내심 스킬', icon: 'hourglass', desc: '손님 인내심 +12%', max: 3, costs: [2, 4] },
-  { key: 'cook', name: '조리 스킬', icon: 'pan', desc: '조리 속도 +8%', max: 3, costs: [2, 4] },
-  { key: 'income', name: '수익 스킬', icon: 'money', desc: '매출 +6%', max: 3, costs: [2, 4] }
+  { key: 'store', name: '매장 확장', icon: 'store', max: 5, costs: [3000, 6000, 12000, 20000, 30000],
+    now: n => n ? `인내심 +${6 * n}%` : '기본', next: n => `인내심 +${6 * (n + 1)}%` },
+  { key: 'cook', name: '조리기구', icon: 'pan', max: 5, costs: [4000, 8000, 14000, 22000, 32000],
+    now: n => n ? `조리 -${8 * n}%` : '기본', next: n => `조리 -${8 * (n + 1)}%` },
+  { key: 'staff', name: '알바 효율', icon: 'staff', max: 5, costs: [5000, 9000, 15000, 23000, 33000],
+    now: n => n ? `피로 -${10 * n}%` : '기본', next: n => `피로 -${10 * (n + 1)}%` }
 ];
 
-function renderShop() {
+function renderGoldShop() {
   $('#shopGold').textContent = fmt(state.gold);
-  $('#shopSp').textContent = fmt(state.sp);
-  const gWrap = $('#goldUpgrades'); gWrap.innerHTML = '';
+  const wrap = $('#goldUpgrades');
+  wrap.innerHTML = '';
   GOLD_UP.forEach(u => {
     const lv = state.up[u.key] || 0;
     const maxed = lv >= u.max;
     const cost = maxed ? 0 : u.costs[lv];
-    const row = document.createElement('div'); row.className = 'up';
+    const row = document.createElement('div');
+    row.className = 'up';
+    row.dataset.key = u.key;
     row.innerHTML = `
       <div class="up-ico">${UI_ICONS[u.icon]}</div>
       <div class="up-mid">
         <div class="up-name">${u.name} <i>Lv.${lv}/${u.max}</i></div>
-        <div class="up-desc">${u.desc}</div>
+        <div class="up-eff"><span class="now">${u.now(lv)}</span><span class="ar">→</span><span class="next${maxed ? ' max' : ''}">${maxed ? 'MAX' : u.next(lv)}</span></div>
         <div class="up-lv">${Array.from({ length: u.max }, (_, k) => `<s class="${k < lv ? 'on' : ''}"></s>`).join('')}</div>
       </div>
-      <button class="up-buy" ${maxed || state.gold < cost ? 'disabled' : ''}>${maxed ? 'MAX' : `<span class="buy-ic">${UI_ICONS.coin}</span>` + fmt(cost)}</button>`;
-    if (!maxed) {
-      row.querySelector('.up-buy').addEventListener('click', () => {
-        if (state.gold < cost) { toast('골드가 부족해요'); Sound.play('wrong'); return; }
-        state.gold -= cost; state.up[u.key] = lv + 1; save();
-        Sound.play('ready'); renderShop(); renderLobby();
-      });
-    }
-    gWrap.appendChild(row);
-  });
-  const sWrap = $('#spUpgrades'); sWrap.innerHTML = '';
-  SP_UP.forEach(u => {
-    const lv = state.skills[u.key] || 1;
-    const maxed = lv >= u.max;
-    const cost = maxed ? 0 : u.costs[lv - 1];
-    const row = document.createElement('div'); row.className = 'up';
-    row.innerHTML = `
-      <div class="up-ico">${UI_ICONS[u.icon]}</div>
-      <div class="up-mid">
-        <div class="up-name">${u.name} <i>Lv.${lv}/${u.max}</i></div>
-        <div class="up-desc">${u.desc}</div>
-        <div class="up-lv">${Array.from({ length: u.max }, (_, k) => `<s class="${k < lv ? 'on' : ''}"></s>`).join('')}</div>
-      </div>
-      <button class="up-buy sp" ${maxed || state.sp < cost ? 'disabled' : ''}>${maxed ? 'MAX' : `<span class="buy-ic">${UI_ICONS.bolt}</span>` + cost}</button>`;
-    if (!maxed) {
-      row.querySelector('.up-buy').addEventListener('click', () => {
-        if (state.sp < cost) { toast('SP가 부족해요'); Sound.play('wrong'); return; }
-        state.sp -= cost; state.skills[u.key] = lv + 1; save(); Sound.play('gold');
-        renderShop(); renderLobby();
-      });
-    }
-    sWrap.appendChild(row);
+      <button class="up-buy" ${maxed || state.gold < cost ? 'disabled' : ''}>${maxed ? 'MAX' : `<span class="b1">강화</span><span class="b2">${fmt(cost)}</span>`}</button>`;
+    if (!maxed) row.querySelector('.up-buy').addEventListener('click', () => buyGoldUp(u.key));
+    wrap.appendChild(row);
   });
 }
+
+function buyGoldUp(key) {
+  const u = GOLD_UP.find(x => x.key === key);
+  if (!u) return false;
+  const lv = state.up[key] || 0;
+  if (lv >= u.max) return false;
+  const cost = u.costs[lv];
+  if (state.gold < cost) { toast('골드가 부족해요'); Sound.play('wrong'); return false; }
+  state.gold -= cost;
+  state.up[key] = lv + 1;
+  save();
+  Sound.play('ready');
+  toast(`${u.name} Lv.${lv + 1} 강화! ${u.now(lv + 1)}`);
+  renderGoldShop();
+  renderLobby();
+  return true;
+}
+
+/* =========================================================
+   스킬트리 (SP · 3라인 · 좌우 넘김)
+   ========================================================= */
+let skLine = 0;
+const skSel = {};
+let skSwipeAt = 0;
+
+function currSkNode() {
+  const line = SKILL_LINES[skLine];
+  const key = skSel[line.id] || line.nodes[0].key;
+  return SKILL_MAP[key];
+}
+
+function renderSkillTree(keepScroll) {
+  const prev = keepScroll && $('#skTrack')
+    ? Array.from($('#skTrack').children).map(p => p.scrollTop) : null;
+  $('#skSp').textContent = fmt(state.sp);
+
+  const tabs = $('#skTabs');
+  tabs.innerHTML = '';
+  SKILL_LINES.forEach((line, i) => {
+    const b = document.createElement('button');
+    b.className = 'sk-tab' + (i === skLine ? ' on' : '');
+    b.style.setProperty('--tone', line.tone);
+    b.dataset.line = i;
+    b.innerHTML = `<i>${i + 1}</i><span>${line.name}</span>`;
+    b.addEventListener('click', () => { if (i !== skLine) setLine(i); });
+    tabs.appendChild(b);
+  });
+
+  const track = $('#skTrack');
+  track.innerHTML = '';
+  SKILL_LINES.forEach((line, li) => track.appendChild(buildSkLine(line, li)));
+  track.style.transform = `translateX(${-skLine * 100}%)`;
+  if (prev) Array.from(track.children).forEach((p, i) => { p.scrollTop = prev[i] || 0; });
+
+  const line = SKILL_LINES[skLine];
+  const learned = line.nodes.filter(n => skLv(n.key) > 0).length;
+  $('#skNavMid').innerHTML = `<b>${line.name}</b><span>${skLine + 1} / ${SKILL_LINES.length} · 습득 ${learned}/${line.nodes.length}</span>`;
+  $('#skPrev').disabled = skLine === 0;
+  $('#skNext').disabled = skLine === SKILL_LINES.length - 1;
+  renderSkDetail();
+}
+
+function buildSkLine(line, li) {
+  const panel = document.createElement('div');
+  panel.className = 'sk-line';
+  panel.dataset.i = li;
+  panel.style.setProperty('--tone', line.tone);
+  const head = document.createElement('div');
+  head.className = 'sk-line-head';
+  head.innerHTML = `<b>${'①②③'[li]} ${line.name}</b><span>${line.tagline}</span>`;
+  panel.appendChild(head);
+
+  const nodes = document.createElement('div');
+  nodes.className = 'sk-nodes';
+  line.nodes.forEach(nd => {
+    const lv = skLv(nd.key);
+    const maxed = lv >= nd.max;
+    const locked = nd.req ? skLv(nd.req) < 1 : false;
+    const can = !maxed && !locked && state.sp >= nd.costs[lv];
+    const b = document.createElement('button');
+    b.className = 'sk-node' + (skSel[line.id] === nd.key || (!skSel[line.id] && nd.index === 0) ? ' sel' : '')
+      + (locked ? ' locked' : '') + (maxed ? ' maxed' : '');
+    b.dataset.key = nd.key;
+    b.innerHTML = `
+      <span class="sk-node-ic">${UI_ICONS[nd.icon] || ''}</span>
+      <span class="sk-node-mid">
+        <span class="sk-node-name">${nd.name}<i>Lv.${lv}/${nd.max}</i></span>
+        <span class="sk-pips">${Array.from({ length: nd.max }, (_, k) => `<s class="${k < lv ? 'on' : ''}"></s>`).join('')}</span>
+        <span class="sk-node-eff">${skEff(nd.key, lv)}</span>
+      </span>
+      <span class="sk-node-st${maxed ? ' max' : can ? ' can' : ''}">${maxed ? 'MAX' : locked ? '잠김' : can ? '습득 가능' : `${nd.costs[lv]} SP`}</span>`;
+    b.addEventListener('click', () => {
+      if (Date.now() - skSwipeAt < 380) return;
+      selectSkNode(nd.key);
+    });
+    nodes.appendChild(b);
+  });
+  panel.appendChild(nodes);
+
+  const foot = document.createElement('div');
+  foot.className = 'sk-line-head';
+  foot.innerHTML = `<span>총 ${line.nodes.length}개 스킬 · 선행 스킬 Lv.1 필요</span>`;
+  panel.appendChild(foot);
+  return panel;
+}
+
+function selectSkNode(key) {
+  const nd = SKILL_MAP[key];
+  if (!nd) return;
+  skSel[SKILL_LINES[nd.line].id] = key;
+  $$('#skTrack .sk-node').forEach(n => n.classList.toggle('sel', n.dataset.key === key));
+  Sound.play('tap');
+  renderSkDetail();
+}
+
+function renderSkDetail() {
+  const nd = currSkNode();
+  if (!nd) return;
+  const lv = skLv(nd.key);
+  const maxed = lv >= nd.max;
+  const locked = nd.req ? skLv(nd.req) < 1 : false;
+  const cost = maxed ? 0 : nd.costs[lv];
+  const lack = state.sp < cost;
+  let note;
+  if (maxed) note = `${nd.desc} <b>최대 레벨</b> 달성`;
+  else if (locked) note = `<b>${SKILL_MAP[nd.req].name}</b> Lv.1을 먼저 습득해야 합니다`;
+  else note = `필요 SP <b>${cost}</b> · 보유 ${state.sp}${lack ? ' <span class="lack">(SP 부족)</span>' : ''} · ${nd.desc}`;
+
+  const box = $('#skDetail');
+  box.innerHTML = `
+    <div class="skd-top">
+      <span class="skd-ic">${UI_ICONS[nd.icon] || ''}</span>
+      <span class="skd-name">${nd.name}<em>Lv.${lv}/${nd.max}</em></span>
+      <button class="skd-buy" id="skBuy" ${maxed || locked || lack ? 'disabled' : ''}>${maxed ? 'MAX' : locked ? '선행 필요' : `SP로 습득 ${cost}`}</button>
+    </div>
+    <div class="skd-eff"><span class="a">${skEff(nd.key, lv)}</span><span class="arw">→</span><span class="b${maxed ? ' max' : ''}">${maxed ? '최대 레벨' : skEff(nd.key, lv + 1)}</span></div>
+    <div class="skd-note">${note}</div>`;
+  const btn = $('#skBuy');
+  if (btn && !btn.disabled) btn.addEventListener('click', () => buySkill(nd.key));
+}
+
+function setLine(i) {
+  const n = clamp(i, 0, SKILL_LINES.length - 1);
+  if (n === skLine) return;
+  skLine = n;
+  Sound.play('tap');
+  renderSkillTree();
+}
+
+function buySkill(key) {
+  const nd = SKILL_MAP[key];
+  if (!nd) return false;
+  const lv = skLv(key);
+  if (lv >= nd.max) return false;
+  if (nd.req && skLv(nd.req) < 1) {
+    toast(`'${SKILL_MAP[nd.req].name}' Lv.1을 먼저 습득하세요`);
+    Sound.play('wrong');
+    return false;
+  }
+  const cost = nd.costs[lv];
+  if (state.sp < cost) { toast('SP가 부족해요'); Sound.play('wrong'); return false; }
+  state.sp -= cost;
+  state.skills[key] = lv + 1;
+  save();
+  Sound.play('gold');
+  toast(`${nd.name} Lv.${lv + 1} 습득 · ${skEff(key, lv + 1)}`);
+  skSel[SKILL_LINES[nd.line].id] = key;
+  renderSkillTree(true);
+  renderLobby();
+  return true;
+}
+
+/* =========================================================
+   모달
+   ========================================================= */
+function openModal(id) {
+  const m = document.getElementById(id);
+  if (!m) return;
+  $$('.modal.on').forEach(x => x.classList.remove('on'));
+  m.classList.add('on');
+  if (id === 'shopModal') renderGoldShop();
+  if (id === 'skillModal') renderSkillTree();
+  Sound.play('tap');
+}
+function closeModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.classList.remove('on');
+}
+function closeAllModals() { $$('.modal.on').forEach(m => m.classList.remove('on')); }
 
 /* =========================================================
    UI 바인딩
@@ -1935,13 +2334,37 @@ function quitToLobby() {
   Game.activeEvents = [];
   el.pause.classList.remove('on');
   el.booth.classList.remove('paused');
+  closeAllModals();
   renderLobby();
   showScreen('lobby');
 }
 
-$('#btnStart').addEventListener('click', () => { Sound.init(); startGame(Game.stageIdx); });
-$('#btnShopLobby').addEventListener('click', () => { Sound.init(); renderShop(); showScreen('shop'); });
-$('#btnShopBack').addEventListener('click', () => { renderLobby(); showScreen('lobby'); });
+$('#btnStart').addEventListener('click', () => { closeAllModals(); Sound.init(); startGame(Game.stageIdx); });
+$('#btnShopLobby').addEventListener('click', () => { Sound.init(); openModal('shopModal'); });
+$('#btnSkillLobby').addEventListener('click', () => { Sound.init(); openModal('skillModal'); });
+$('#btnShopRes').addEventListener('click', () => openModal('shopModal'));
+$('#btnShopToSkill').addEventListener('click', () => { closeModal('shopModal'); openModal('skillModal'); });
+$$('[data-close]').forEach(n => n.addEventListener('click', () => closeModal(n.dataset.close)));
+$('#skPrev').addEventListener('click', () => setLine(skLine - 1));
+$('#skNext').addEventListener('click', () => setLine(skLine + 1));
+
+/* 좌우 스와이프로 라인 넘기기 */
+(function bindSkillSwipe() {
+  const stage = $('#skStage');
+  let sx = 0, sy = 0, down = false;
+  stage.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; down = true; });
+  stage.addEventListener('pointerup', e => {
+    if (!down) return;
+    down = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      skSwipeAt = Date.now();
+      setLine(skLine + (dx < 0 ? 1 : -1));
+    }
+  });
+  stage.addEventListener('pointercancel', () => { down = false; });
+})();
+
 $('#trialStaff').addEventListener('change', e => {
   state.trial = e.target.checked; save();
   toast(state.trial ? '알바 1호 미리 체험 ON — 모든 스테이지에서 합류' : '알바 미리 체험 OFF');
@@ -1959,7 +2382,6 @@ $('#staffBtn').addEventListener('click', e => { e.stopPropagation(); tapStaff();
 el.staffbar.addEventListener('pointerdown', e => { if (e.target.closest('#staffBtn')) return; if (Game.running) tapStaff(); });
 
 $('#btnRetry').addEventListener('click', () => { startGame(Game.stageIdx); });
-$('#btnShopRes').addEventListener('click', () => { renderShop(); showScreen('shop'); });
 $('#btnNext').addEventListener('click', e => {
   const go = e.currentTarget.dataset.go;
   if (go === 'retry' || go === undefined || go === '') { startGame(Game.stageIdx); return; }
@@ -2003,6 +2425,31 @@ window.__bbg = {
     });
     renderTray();
   },
+  shop: {
+    open: () => openModal('shopModal'),
+    close: () => closeModal('shopModal'),
+    buy: (k) => buyGoldUp(k),
+    rows: () => GOLD_UP.map(u => ({
+      key: u.key, lv: state.up[u.key] || 0, max: u.max,
+      cost: (state.up[u.key] || 0) >= u.max ? 0 : u.costs[state.up[u.key] || 0],
+      now: u.now(state.up[u.key] || 0), next: u.next(state.up[u.key] || 0)
+    }))
+  },
+  skill: {
+    open: () => openModal('skillModal'),
+    close: () => closeModal('skillModal'),
+    line: () => skLine,
+    setLine: (i) => setLine(i),
+    select: (k) => selectSkNode(k),
+    buy: (k) => buySkill(k),
+    detail: () => ($('#skDetail') || {}).innerText || '',
+    info: () => ({
+      line: skLine,
+      selected: (SKILL_LINES[skLine] && skSel[SKILL_LINES[skLine].id]) || SKILL_LINES[skLine].nodes[0].key,
+      lines: SKILL_LINES.map(l => ({ name: l.name, nodes: l.nodes.map(n => ({ key: n.key, lv: skLv(n.key), max: n.max })) }))
+    })
+  },
+  modal: () => (($$('.modal.on')[0] || {}).id) || null,
   snapshot: () => ({
     running: Game.running, ended: Game.ended, paused: Game.paused,
     screen: ($$('.screen.on')[0] || {}).id,
