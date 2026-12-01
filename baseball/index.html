@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#bfe6ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>야구장 매점 사장님</title>
+<style>
+/* ============ base ============ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overflow-x:clip;overscroll-behavior:none;background:#0b1220}
+body{
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  color:#1d2733;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  font-size:14px;line-height:1.3;
+}
+button{font-family:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulation;font-size:inherit}
+#app{position:relative;width:100%;max-width:440px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:#bfe6ff;isolation:isolate}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.screen.on{display:flex}
+
+/* ============ shared bits ============ */
+.btn{border-radius:12px;padding:13px 16px;font-weight:800;font-size:15px;letter-spacing:-.2px;transition:transform .12s ease,filter .12s ease;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:linear-gradient(180deg,#ff8a3d,#f2601c);color:#fff;box-shadow:0 6px 0 #c94a10,0 10px 18px rgba(242,96,28,.34)}
+.btn.primary:active{box-shadow:0 3px 0 #c94a10}
+.btn.ghost{background:#fff;color:#2b3a4d;box-shadow:0 3px 0 #d7e2ee,0 6px 14px rgba(31,64,104,.10)}
+.btn.small{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#eef6ff;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;color:#2a6ca8}
+
+/* ============ LOBBY ============ */
+#lobby{background:#bfe6ff}
+.lobby-hero{position:absolute;left:0;right:0;top:0;height:46%;overflow:hidden;padding:30px 16px 0}
+.lobby-sky{position:absolute;left:0;right:0;top:0;height:52%;background:linear-gradient(180deg,#8ed3ff 0%,#c7eaff 55%,#e9f8ff 100%)}
+.lobby-sun{position:absolute;top:70px;right:22px;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fffde3,#ffe066 62%,#ffd23f);box-shadow:0 0 30px rgba(255,224,102,.85)}
+.lcloud{position:absolute;height:20px;background:#fff;border-radius:999px;opacity:.92}
+.lcloud::before,.lcloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.lcloud.a{width:70px;top:40px;left:-90px;animation:drift 34s linear infinite}
+.lcloud.a::before{width:32px;height:32px;top:-13px;left:13px}
+.lcloud.a::after{width:23px;height:23px;top:-8px;left:42px}
+.lcloud.b{width:52px;top:112px;left:-120px;animation:drift 46s linear infinite 6s;opacity:.8}
+.lcloud.b::before{width:24px;height:24px;top:-10px;left:11px}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(560px)}}
+.lobby-stands{position:absolute;left:0;right:0;top:52%;height:38%;background:linear-gradient(180deg,#3a4a68,#22304a);overflow:hidden}
+.lobby-stands svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.lobby-wall{position:absolute;left:0;right:0;top:90%;height:0;background:repeating-linear-gradient(135deg,#1f6b3a 0 10px,#257a43 10px 20px);border-top:3px solid #ffd166}
+.lobby-body{position:relative;z-index:3;display:flex;flex-direction:column;height:100%;padding:30px 16px 0}.brand{position:relative;z-index:4}
+.brand-kicker{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.86);color:#1d5b8f;font-weight:900;font-size:11px;padding:4px 9px;border-radius:999px;letter-spacing:.4px;box-shadow:0 2px 6px rgba(20,70,120,.12)}
+.brand h1{margin:9px 0 5px;font-size:30px;line-height:1.08;letter-spacing:-1.4px;color:#12314f;text-shadow:0 2px 0 rgba(255,255,255,.72),0 6px 16px rgba(18,60,100,.18)}
+.brand p{margin:0;font-size:12.5px;font-weight:800;color:#2a5578;letter-spacing:-.2px}
+.hero-char{position:absolute;right:10px;bottom:12px;z-index:3;display:flex;align-items:flex-end;gap:3px}
+.hc-svg{width:88px;height:104px;line-height:0;filter:drop-shadow(0 6px 8px rgba(10,40,20,.28))}
+.hc-svg svg{width:100%;height:100%}
+.hc-bubble{background:#fff;border-radius:10px;padding:5px 8px;font-size:9.5px;font-weight:900;color:#2b4256;letter-spacing:-.2px;line-height:1.3;box-shadow:0 3px 8px rgba(0,0,0,.16);margin-bottom:52px;position:relative;white-space:nowrap;transform:rotate(-2deg)}
+.hc-bubble::after{content:"";position:absolute;right:-4px;bottom:10px;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:6px solid #fff}
+.wallet{position:absolute;top:14px;right:14px;display:flex;gap:6px;z-index:4}
+.wallet > span{background:rgba(255,255,255,.95);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:900;color:#26364a;box-shadow:0 3px 10px rgba(20,60,100,.16);display:inline-flex;align-items:center;gap:5px}
+.wallet .ic{display:inline-flex;width:14px;height:14px}
+.wallet .ic svg{width:100%;height:100%}
+.lobby-sheet{position:absolute;left:0;right:0;top:46%;bottom:0;z-index:5;background:linear-gradient(180deg,#fffdf8 0%,#f2f8ff 100%);border-radius:22px 22px 0 0;box-shadow:0 -10px 28px rgba(16,48,80,.22);display:flex;flex-direction:column;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.sheet-grip{width:38px;height:4px;border-radius:99px;background:#d5e2ee;margin:0 auto 9px;flex:0 0 auto}
+.stage-list{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:2px}
+.stage-card{display:flex;align-items:center;gap:9px;flex:1 1 0;max-height:70px;min-height:52px;background:#fff;border-radius:13px;padding:7px 10px;text-align:left;box-shadow:0 2px 0 #e2ecf5,0 4px 10px rgba(18,60,100,.08);border:2px solid transparent;transition:transform .12s ease,box-shadow .12s ease}
+.stage-card:active{transform:scale(.985)}
+.stage-card.sel{border-color:#ff8a3d;box-shadow:0 2px 0 #e0cdbd,0 6px 16px rgba(242,96,28,.24);background:linear-gradient(180deg,#fffaf4,#fff)}
+.stage-card.lock{background:#f4f8fc;box-shadow:none;border-color:#eaf1f8}
+.stage-card.lock .sc-badge{background:#c9d8e6;box-shadow:none}
+.stage-card.lock .sc-name{color:#8fa5b9}
+.stage-card.lock .sc-meta{color:#a8bacc}
+.sc-badge{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;background:linear-gradient(180deg,#5aa9e6,#2b7dc4);flex:0 0 auto;box-shadow:inset 0 -2px 0 rgba(0,0,0,.16)}
+.stage-card.sel .sc-badge{background:linear-gradient(180deg,#ffa552,#f2601c)}
+.sc-mid{flex:1 1 auto;min-width:0}
+.sc-name{font-weight:900;font-size:13px;letter-spacing:-.3px;color:#16283d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-meta{font-size:10.5px;font-weight:800;color:#6b8098;margin-top:1px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-stars{font-size:11px;letter-spacing:-1px;color:#ffb703;flex:0 0 auto}
+.sc-stars .off{color:#dde7f1}
+.sc-lock{width:14px;height:14px;flex:0 0 auto;opacity:.55}
+.sc-lock svg{width:100%;height:100%}
+.lobby-actions{display:flex;gap:8px;margin-top:10px;flex:0 0 auto}
+.lobby-actions .btn{flex:1 1 0}
+.lobby-actions .btn.ghost{flex:0 0 44%}
+.lobby-foot{margin-top:8px;display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
+.switch{display:flex;align-items:center;gap:8px;background:#fff;border-radius:11px;padding:6px 10px;font-size:11px;font-weight:900;color:#2b4256;letter-spacing:-.2px;box-shadow:0 2px 0 #e2ecf5}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch .slider{position:relative;width:34px;height:20px;border-radius:999px;background:#c8d6e3;flex:0 0 auto;transition:background .18s ease}
+.switch .slider::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+.switch input:checked + .slider{background:#3aa757}
+.switch input:checked + .slider::after{transform:translateX(14px)}
+.hint{font-size:10px;font-weight:800;color:#8296ab;text-align:center;letter-spacing:-.2px}
+
+/* ============ SHOP ============ */
+#shop{background:linear-gradient(180deg,#eef7ff,#dcecfa 60%,#cfe4f6)}
+.shop-head{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;flex:0 0 auto}
+.shop-head h2{margin:0;font-size:16px;font-weight:900;letter-spacing:-.5px;flex:1 1 auto}
+.shop-head .wallet{position:static;flex:0 0 auto}
+.shop-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px calc(20px + env(safe-area-inset-bottom))}
+.shop-body h3{margin:14px 0 7px;font-size:12px;font-weight:900;color:#4d7ba6;letter-spacing:.2px}
+.up{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:7px;box-shadow:0 2px 0 #dbe7f3,0 5px 12px rgba(30,70,110,.08)}
+.up-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#f0f7ff;flex:0 0 auto}
+.up-ico svg{width:20px;height:20px}
+.buy-ic{display:inline-block;width:11px;height:11px;vertical-align:-2px;margin-right:2px}
+.buy-ic svg{width:100%;height:100%}
+.ui-ic{display:inline-block;width:12px;height:12px;vertical-align:-2px}
+.ui-ic svg{width:100%;height:100%}
+.up-mid{flex:1 1 auto;min-width:0}
+.up-name{font-weight:900;font-size:13px;color:#1b2c40;letter-spacing:-.3px}
+.up-desc{font-size:10.5px;font-weight:700;color:#7a8fa6;margin-top:1px}
+.up-lv{display:flex;gap:2px;margin-top:4px}
+.up-lv i{width:14px;height:4px;border-radius:2px;background:#dde8f2}
+.up-lv i.on{background:#37a55b}
+.up-buy{flex:0 0 auto;border-radius:10px;padding:8px 10px;font-weight:900;font-size:11.5px;background:linear-gradient(180deg,#ffd166,#f0a800);color:#5a3a00;box-shadow:0 2px 0 #c98a00;min-width:66px;text-align:center;letter-spacing:-.2px}
+.up-buy:active{transform:translateY(1px)}
+.up-buy.sp{background:linear-gradient(180deg,#8fd6ff,#3da5e0);color:#fff;box-shadow:0 2px 0 #2276a8}
+.up-buy[disabled]{background:#e7eef6;color:#9fb2c5;box-shadow:0 2px 0 #d3e0ec;pointer-events:none}
+.shop-note{font-size:10.5px;font-weight:700;color:#8098ae;line-height:1.5;margin-top:14px;background:rgba(255,255,255,.7);border-radius:10px;padding:9px 11px}
+
+/* ============ GAME ============ */
+#game{background:#bfe6ff}
+#hud{position:relative;z-index:30;flex:0 0 auto;padding:8px 12px 7px;background:linear-gradient(180deg,#ffffff,#fffdf7);border-radius:0 0 16px 16px;box-shadow:0 4px 14px rgba(15,45,80,.16)}
+.hud-r1{display:flex;align-items:center;gap:7px;height:22px}
+.stage-chip{font-size:10.5px;font-weight:900;color:#fff;background:linear-gradient(180deg,#5aa9e6,#2b7dc4);border-radius:7px;padding:2px 7px;letter-spacing:.2px;flex:0 0 auto}
+.hud-title{font-size:11.5px;font-weight:900;color:#3a5473;letter-spacing:-.3px;flex:0 0 auto}
+.timer{flex:1 1 auto;height:16px;border-radius:999px;background:#e9f1f9;position:relative;overflow:hidden;min-width:40px}
+.timer i{position:absolute;inset:0;width:100%;transform-origin:left center;background:linear-gradient(90deg,#5ad07d,#2fa95a);border-radius:999px;transition:background .3s}
+.timer.hot i{background:linear-gradient(90deg,#ff9f43,#f2601c)}
+.timer.crit i{background:linear-gradient(90deg,#ff6b6b,#e03131);animation:pulseBar .7s ease-in-out infinite}
+@keyframes pulseBar{0%,100%{opacity:1}50%{opacity:.62}}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;font-weight:900;color:#20415f;letter-spacing:.2px}
+.snd{width:24px;height:24px;border-radius:8px;background:#eef5fc;display:grid;place-items:center;flex:0 0 auto}
+.snd svg{width:15px;height:15px}
+.hud-r2{display:flex;align-items:flex-end;gap:6px;margin-top:4px}
+.sales{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:4px}
+.sales b{font-size:20px;font-weight:900;letter-spacing:-1px;color:#152b41;font-variant-numeric:tabular-nums}
+.sales span{font-size:10.5px;font-weight:800;color:#8296ab;letter-spacing:-.3px;white-space:nowrap}
+.runs{flex:0 0 auto;font-size:10.5px;font-weight:900;color:#7a5a2a;background:#fff3d6;border-radius:8px;padding:3px 7px;letter-spacing:-.2px}
+.runs.danger{background:#ffe3e3;color:#c22b2b}
+.hud-r3{display:flex;align-items:center;gap:7px;margin-top:5px;height:16px}
+.combo{flex:0 0 auto;font-size:11px;font-weight:900;color:#8a6a1e;background:#fff6dd;border-radius:999px;padding:2px 8px;letter-spacing:-.3px;transition:transform .16s ease}
+.combo b{color:#e8890c;font-size:12px}
+.combo.pop{transform:scale(1.18) rotate(-3deg)}
+.fever{flex:1 1 auto;height:14px;border-radius:999px;background:#e8eef6;position:relative;overflow:hidden;min-width:40px}
+.fever i{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:999px;background:linear-gradient(90deg,#ffd166,#ff8a3d);transition:width .2s linear}
+.fever.on i{background:linear-gradient(90deg,#ffe066,#ff5e5e);box-shadow:0 0 12px rgba(255,140,60,.9)}
+.fever b{position:absolute;inset:0;display:grid;place-items:center;font-size:9.5px;font-weight:900;color:#6b5220;letter-spacing:.3px}
+.fever.on b{color:#7a2a00}
+
+/* field */
+#field{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#bfe6ff}
+.sky{position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,#8fd3ff 0%,#b6e4ff 55%,#ddf4ff 100%);overflow:hidden}
+.sun{position:absolute;top:12px;right:18px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fffdea,#ffe066 60%,#ffd23f);box-shadow:0 0 28px rgba(255,224,102,.9)}
+.cloud{position:absolute;height:16px;background:#fff;border-radius:999px;opacity:.9}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud.c1{width:56px;top:26px;left:26px;animation:drift 40s linear infinite}
+.cloud.c1::before{width:26px;height:26px;top:-11px;left:10px}
+.cloud.c1::after{width:18px;height:18px;top:-7px;left:32px}
+.cloud.c2{width:42px;top:64px;left:-70px;animation:drift 58s linear infinite 9s;opacity:.72}
+.cloud.c2::before{width:20px;height:20px;top:-9px;left:8px}
+.board{position:absolute;top:10px;left:12px;background:linear-gradient(180deg,#2c3f5c,#1b2942);border-radius:9px;padding:5px 8px 6px;box-shadow:0 4px 10px rgba(10,30,60,.3),inset 0 1px 0 rgba(255,255,255,.14);min-width:104px}
+.board-top{display:flex;align-items:center;gap:4px;font-size:8px;font-weight:900;color:#ffd166;letter-spacing:.6px}
+.board-top .live{width:5px;height:5px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 6px #ff4d4d;animation:blink 1.1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.board-score{display:flex;align-items:center;gap:6px;margin-top:2px;color:#fff;font-weight:900;font-size:13px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.board-score .team{font-size:9px;font-weight:800;color:#9fc4e8;letter-spacing:0}
+.board-inning{margin-top:1px;font-size:8px;font-weight:800;color:#7ea6cd;letter-spacing:.3px}
+.stands{position:absolute;left:0;right:0;top:30%;height:15%;background:linear-gradient(180deg,#3c4d6c,#26344d);overflow:hidden}
+.stands svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.stands::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.05))}
+.wall{position:absolute;left:0;right:0;top:45%;height:13px;background:repeating-linear-gradient(135deg,#1f6b3a 0 9px,#257a43 9px 18px);border-top:2.5px solid #ffd166;border-bottom:2px solid rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center}
+.wall span{font-size:7px;font-weight:900;color:rgba(255,255,255,.55);letter-spacing:1.6px}
+.grass{position:absolute;left:0;right:0;top:calc(45% + 13px);bottom:0;background:repeating-linear-gradient(90deg,#6dc45a 0 26px,#62b94e 26px 52px)}
+.grass::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(120,190,100,.55))}
+
+/* slots */
+#slots{position:absolute;left:0;right:0;bottom:6px;display:grid;gap:6px;padding:0 8px;align-items:end;z-index:8}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:0;transition:opacity .25s ease,transform .25s ease}
+.slot.away{opacity:0;transform:translateY(16px) scale(.86);pointer-events:none}
+.slot.leaving{animation:leaveOut .42s ease forwards;pointer-events:none}
+@keyframes leaveOut{to{opacity:0;transform:translateY(-14px) scale(.9)}}
+.slot.shake{animation:shk .38s ease}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.bubble{position:relative;background:#fff;border-radius:11px;padding:4px 5px;min-height:34px;min-width:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(12,40,70,.2);transition:opacity .2s ease,transform .2s cubic-bezier(.34,1.56,.64,1);transform-origin:bottom center}
+.slot.away .bubble{opacity:0;transform:scale(.5)}
+.bubble::after{content:"";position:absolute;bottom:-5px;left:50%;margin-left:-5px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #fff}
+.bubble .items{display:flex;gap:2px;align-items:center}
+.bubble .oi{width:22px;height:22px;display:block;position:relative}
+.bubble .oi svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 0 rgba(0,0,0,.10))}
+.bubble .oi.done{opacity:.32}
+.bubble .oi.done::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:900;color:#2fa95a;text-shadow:0 1px 0 #fff}
+.bubble .oi.hit{animation:oiHit .3s ease}
+@keyframes oiHit{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+.char{width:100%;max-width:76px;aspect-ratio:64/80;line-height:0}
+.char svg{width:100%;height:100%;overflow:visible}
+.slot.away .char{transform:translateY(8px)}
+.pat{width:100%;max-width:56px;height:6px;border-radius:99px;background:rgba(255,255,255,.9);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.28),inset 0 0 0 1px rgba(20,50,20,.22)}
+.pat i{display:block;height:100%;width:100%;border-radius:99px;background:#34b95c;transform-origin:left center}
+.pat.warn i{background:#ffb020}
+.pat.crit i{background:#f04a4a;animation:pulseBar .55s ease-in-out infinite}
+
+/* part-timer */
+#staffbar{flex:0 0 auto;position:relative;z-index:20;margin:0 8px 4px;background:linear-gradient(180deg,#ffffff,#f7fbff);border-radius:12px;padding:5px 8px;display:flex;align-items:center;gap:7px;box-shadow:0 3px 0 #dce8f3,0 6px 14px rgba(20,60,100,.14);min-height:44px}
+#staffbar.locked{background:linear-gradient(180deg,#f4f7fb,#eaf1f8)}
+#staffbar.tired{background:linear-gradient(180deg,#fff2f2,#ffe4e4);box-shadow:0 3px 0 #f3cccc,0 0 0 2px rgba(240,74,74,.28)}
+#staffbar.charge{animation:chargePop .4s ease}
+@keyframes chargePop{0%{transform:scale(1)}45%{transform:scale(1.025)}100%{transform:scale(1)}}
+.staff-av{width:30px;height:36px;flex:0 0 auto;line-height:0}
+.staff-av svg{width:100%;height:100%}
+.staff-mid{flex:1 1 auto;min-width:0}
+.staff-r1{display:flex;align-items:center;gap:5px}
+.staff-name{font-size:11px;font-weight:900;color:#1e3450;letter-spacing:-.3px;white-space:nowrap}
+.staff-state{font-size:9.5px;font-weight:800;color:#5f7d99;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#staffbar.tired .staff-state{color:#d33}
+.staff-bar{height:5px;border-radius:99px;background:#e3edf7;overflow:hidden;margin-top:3px}
+.staff-bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#5ec8f0,#2f8fd8);transform-origin:left center}
+#staffbar.tired .staff-bar i{background:#f04a4a}
+.staff-btn{flex:0 0 auto;font-size:10.5px;font-weight:900;border-radius:9px;padding:6px 9px;letter-spacing:-.2px}
+.staff-btn.on{background:linear-gradient(180deg,#ff8a3d,#f2601c);color:#fff;box-shadow:0 2px 0 #c94a10;animation:btnFlash 1s ease-in-out infinite}
+@keyframes btnFlash{50%{filter:brightness(1.16)}}
+.staff-btn.off{background:#eaf2fa;color:#5b7994;box-shadow:0 2px 0 #d5e2ee}
+
+/* counter */
+#counter{flex:0 0 auto;position:relative;z-index:20;padding:5px 8px 4px;background:linear-gradient(180deg,#e8c79a,#d3a86f);border-top:3px solid #b98a4f;box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+.counter-top{display:flex;align-items:center;justify-content:space-between;padding:0 2px 3px}
+.counter-top span{font-size:9.5px;font-weight:900;color:#6b4a1f;letter-spacing:.3px}
+.counter-top span b{color:#8b5a12}
+#stations{display:flex;gap:5px}
+.station{flex:1 1 0;min-width:0;background:linear-gradient(180deg,#fffdf6,#ffeecf);border-radius:11px;padding:4px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 3px 0 #b98a4f,0 5px 10px rgba(90,60,20,.18);position:relative;overflow:hidden;transition:transform .1s ease}
+.station:active{transform:translateY(2px);box-shadow:0 1px 0 #b98a4f}
+.station .si{width:30px;height:30px;line-height:0}
+.station .si svg{width:100%;height:100%}
+.station .sn{font-size:9px;font-weight:900;color:#5d4118;letter-spacing:-.4px;white-space:nowrap}
+.station .prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(185,138,79,.35)}
+.station .prog i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd166,#f2601c)}
+.station.cooking .si{animation:cookWob .42s ease-in-out infinite}
+@keyframes cookWob{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-2px)}}
+.station.ready{background:linear-gradient(180deg,#fff6d8,#ffe08a);box-shadow:0 3px 0 #c9971f,0 0 0 2px rgba(255,196,60,.55),0 5px 12px rgba(180,130,20,.28)}
+.station.ready .si{animation:readyBob .8s ease-in-out infinite}
+@keyframes readyBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.station.flash{animation:stFlash .3s ease}
+@keyframes stFlash{0%{background:#fff}100%{background:linear-gradient(180deg,#fffdf6,#ffeecf)}}
+
+/* tray */
+#traybar{flex:0 0 auto;position:relative;z-index:20;padding:4px 10px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#c9954f,#a97b3c);display:flex;align-items:center;gap:8px}
+.tray-label{font-size:9.5px;font-weight:900;color:#fff2d6;letter-spacing:.4px;writing-mode:vertical-rl;text-orientation:mixed;line-height:1;flex:0 0 auto;opacity:.9;height:40px;display:grid;place-items:center}
+#tray{flex:1 1 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.tray-slot{aspect-ratio:1;border-radius:9px;background:rgba(90,60,22,.30);box-shadow:inset 0 2px 5px rgba(60,38,10,.4);display:grid;place-items:center;position:relative;transition:transform .1s ease}
+.tray-slot.filled{background:linear-gradient(180deg,#fffdf6,#ffeecf);box-shadow:0 2px 0 #8a5f24,0 3px 7px rgba(60,38,10,.26)}
+.tray-slot .ti{width:76%;height:76%;line-height:0}
+.tray-slot .ti svg{width:100%;height:100%}
+.tray-slot.sel{outline:2.5px solid #ff8a3d;outline-offset:-2px;transform:translateY(-3px);box-shadow:0 4px 0 #c94a10,0 8px 14px rgba(200,80,20,.4)}
+.tray-slot.new{animation:trayIn .26s cubic-bezier(.34,1.56,.64,1)}
+@keyframes trayIn{0%{transform:scale(.4);opacity:.2}100%{transform:scale(1);opacity:1}}
+
+/* events layer */
+#events{position:absolute;inset:0;z-index:14;pointer-events:none;overflow:hidden}
+.ev{position:absolute;pointer-events:auto;border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));will-change:transform}
+.ev svg{width:100%;height:100%}
+.ev .hit-tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;color:#fff;background:rgba(20,40,70,.78);border-radius:999px;padding:1px 6px;white-space:nowrap;letter-spacing:-.2px}
+.ev-foul{width:46px;height:46px;animation:ballFly 2.6s linear forwards}
+.ev-gold{width:50px;height:50px;animation:ballFly 2.5s linear forwards, goldSpin 1.1s linear infinite}
+.ev-gold .hit-tag{background:linear-gradient(90deg,#f0a800,#ffd166);color:#5a3a00}
+@keyframes ballFly{from{transform:translateX(-60px)}to{transform:translateX(420px)}}
+@keyframes goldSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.ev-thief{width:54px;height:64px;border-radius:12px;animation:thiefIn .34s cubic-bezier(.34,1.56,.64,1), thiefBob .9s ease-in-out infinite .34s}
+@keyframes thiefIn{from{transform:translateY(40px) scale(.6);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes thiefBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+.ev.pop{animation:evPop .28s ease forwards}
+@keyframes evPop{to{transform:scale(1.7);opacity:0}}
+
+/* fx / toast / banner */
+#fx{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.fxt{position:absolute;font-weight:900;font-size:15px;letter-spacing:-.5px;text-shadow:0 2px 0 rgba(0,0,0,.18);white-space:nowrap;animation:fxUp 1s ease-out forwards}
+.fxt.coin{color:#fff;background:linear-gradient(180deg,#ffb703,#f2601c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(120,50,0,.35))}
+.fxt.tip{font-size:12px;color:#ffe066;text-shadow:0 1px 3px rgba(120,60,0,.9)}
+.fxt.sp{font-size:13px;color:#7fe0ff;text-shadow:0 1px 3px rgba(0,40,80,.9)}
+.fxt.bad{font-size:13px;color:#ff9b9b;text-shadow:0 1px 3px rgba(80,0,0,.85)}
+@keyframes fxUp{0%{transform:translateY(0) scale(.7);opacity:0}18%{transform:translateY(-6px) scale(1.12);opacity:1}100%{transform:translateY(-46px) scale(1);opacity:0}}
+#toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-8px);background:rgba(18,32,52,.92);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:-.2px;padding:7px 13px;border-radius:999px;z-index:45;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;white-space:nowrap;max-width:92%;text-overflow:ellipsis;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#banner{position:absolute;left:0;right:0;top:24%;z-index:35;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;opacity:0}
+#banner.show{animation:bnr 1.9s ease forwards}
+@keyframes bnr{0%{opacity:0;transform:scale(.8) translateY(8px)}12%{opacity:1;transform:scale(1) translateY(0)}78%{opacity:1;transform:scale(1) translateY(0)}100%{opacity:0;transform:scale(1.03) translateY(-6px)}}
+#banner .b1{font-size:23px;font-weight:900;letter-spacing:-1.2px;color:#fff;text-shadow:0 3px 0 #d14a12,0 8px 18px rgba(160,50,0,.5);-webkit-text-stroke:.5px rgba(160,50,0,.35)}
+#banner .b2{font-size:12px;font-weight:900;color:#fff;background:rgba(242,96,28,.94);padding:3px 11px;border-radius:999px;letter-spacing:-.3px;box-shadow:0 3px 10px rgba(160,50,0,.35)}
+#banner.gold .b1{text-shadow:0 3px 0 #b8860b,0 8px 18px rgba(150,100,0,.5)}
+#banner.gold .b2{background:rgba(240,168,0,.96);color:#4a2f00}
+#banner.cool .b1{text-shadow:0 3px 0 #1f6b9e,0 8px 18px rgba(0,60,110,.45)}
+#banner.cool .b2{background:rgba(43,125,196,.96)}
+
+/* fever overlay */
+#feverGlow{position:absolute;inset:0;pointer-events:none;z-index:13;opacity:0;transition:opacity .28s ease;background:radial-gradient(ellipse at 50% 100%,rgba(255,180,60,.5),rgba(255,180,60,0) 62%);box-shadow:inset 0 0 0 3px rgba(255,170,50,.55)}
+#feverGlow.on{opacity:1;animation:feverPulse .9s ease-in-out infinite}
+@keyframes feverPulse{50%{box-shadow:inset 0 0 0 4px rgba(255,140,30,.8)}}
+
+/* peak flash */
+#field.peak{animation:peakFlash 1s ease 3}
+@keyframes peakFlash{0%,100%{filter:none}50%{filter:saturate(1.25) brightness(1.04)}}
+
+/* ============ RESULT ============ */
+#result{background:linear-gradient(180deg,#152b46 0%,#1d3d61 40%,#25507c 100%);align-items:center;justify-content:center;padding:20px}
+#result::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 22%,rgba(255,210,102,.28),rgba(255,210,102,0) 55%);pointer-events:none}
+.res-wrap{position:relative;z-index:2;width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:9px}
+.res-kicker{font-size:11px;font-weight:900;letter-spacing:2px;color:#8fc0ea}
+.res-stars{display:flex;gap:6px;margin:2px 0 0}
+.res-stars .st{font-size:38px;line-height:1;color:#3d587a;transform:scale(.6);opacity:.4;transition:none}
+.res-stars .st.on{color:#ffcf3f;text-shadow:0 0 22px rgba(255,207,63,.8);animation:starPop .5s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes starPop{0%{transform:scale(.4) rotate(-24deg);opacity:0}70%{transform:scale(1.24) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+.res-title{font-size:24px;font-weight:900;letter-spacing:-1.1px;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.35)}
+.res-card{width:100%;background:rgba(255,255,255,.97);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3);margin-top:2px}
+.res-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:12.5px;font-weight:800;color:#5b7590}
+.res-row span{color:#7a8fa6;font-size:12px;font-family:inherit}
+.res-row b{color:#17304a;font-size:14px;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.res-row.hi b{color:#e8890c}
+.res-row.dim span,.res-row.dim b{color:#a9b8c7}
+.res-line{height:1px;background:#eaf1f8;margin:3px 0}
+.res-rewards{display:flex;gap:7px;width:100%}
+.res-rewards div{flex:1 1 0;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 4px;text-align:center;color:#fff;font-weight:900;font-size:14px;letter-spacing:-.3px}
+.res-rewards div small{display:block;font-size:9.5px;font-weight:800;color:#a8c9e6;letter-spacing:.3px;margin-bottom:1px}
+.res-actions{display:flex;gap:7px;width:100%;margin-top:4px}
+.res-actions .btn{flex:1 1 0;font-size:13.5px;padding:12px 6px}
+.res-actions .btn.primary{flex:1.25 1 0}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= LOBBY ================= -->
+  <section id="lobby" class="screen on">
+    <div class="lobby-hero">
+      <div class="lobby-sky">
+        <div class="lobby-sun"></div>
+        <div class="lcloud a"></div>
+        <div class="lcloud b"></div>
+      </div>
+      <div class="lobby-stands"><svg id="crowdLobby" viewBox="0 0 390 120" preserveAspectRatio="none"></svg></div>
+      <div class="lobby-wall"></div>
+      <div class="brand">
+        <div class="brand-kicker">1챕터 · 낮 구장 · 1~5스테이지</div>
+        <h1>야구장 매점<br>사장님</h1>
+        <p>90초 영업, 목표 매출을 넘겨라!</p>
+      </div>
+      <div class="hero-char" aria-hidden="true">
+        <div class="hc-bubble">사장님, 오늘도 화이팅!</div>
+        <div class="hc-svg" id="heroChar"></div>
+      </div>
+      <div class="wallet">
+        <span><span class="ic" data-ic="coin"></span><b id="lobbyGold">0</b></span>
+        <span><span class="ic" data-ic="bolt"></span><b id="lobbySp">0</b></span>
+      </div>
+    </div>
+    <div class="lobby-sheet">
+      <div class="sheet-grip"></div>
+      <div class="stage-list" id="stageList"></div>
+      <div class="lobby-actions">
+        <button id="btnShopLobby" class="btn ghost">상점 · 업그레이드</button>
+        <button id="btnStart" class="btn primary">시작하기</button>
+      </div>
+      <div class="lobby-foot">
+        <label class="switch">
+          <input type="checkbox" id="trialStaff">
+          <span class="slider"></span>
+          알바 1호 미리 체험 <span style="font-weight:800;color:#8ba0b6">(4스테이지부터)</span>
+        </label>
+        <div class="hint">조리대 탭 → 트레이 → 손님 탭 · 5콤보마다 이닝 피버</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHOP ================= -->
+  <section id="shop" class="screen">
+    <header class="shop-head">
+      <button id="btnShopBack" class="btn small ghost">← 로비</button>
+      <h2>상점 · 업그레이드</h2>
+      <div class="wallet">
+        <span><span class="ic" data-ic="coin"></span><b id="shopGold">0</b></span>
+        <span><span class="ic" data-ic="bolt"></span><b id="shopSp">0</b></span>
+      </div>
+    </header>
+    <div class="shop-body">
+      <h3>골드 업그레이드</h3>
+      <div id="goldUpgrades"></div>
+      <h3>SP 스킬 (Lv.1 ~ 3)</h3>
+      <div id="spUpgrades"></div>
+      <div class="shop-note">
+        골드: 조리 속도 · 알바 효율을 영구 강화합니다.<br>
+        SP: 파울볼 · 골든볼 · 도둑을 잡아 모으는 스킬 포인트. 인내심 · 조리 · 수익 스킬에 사용하세요.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="game" class="screen">
+    <header id="hud">
+      <div class="hud-r1">
+        <span class="stage-chip" id="hudStage">1-1</span>
+        <span class="hud-title">야구장 매점</span>
+        <div class="timer" id="timerBar"><i></i><b id="timeText">01:30</b></div>
+        <button class="snd" id="btnSound" aria-label="소리 끄기"></button>
+      </div>
+      <div class="hud-r2">
+        <div class="sales"><b id="salesNow">0</b><span id="salesGoal">/ 110,000원</span></div>
+        <div class="runs" id="runsChip">이탈 0/2</div>
+      </div>
+      <div class="hud-r3">
+        <div class="combo" id="comboChip">콤보 <b>0</b></div>
+        <div class="fever" id="feverBar"><i></i><b id="feverLabel">이닝 피버</b></div>
+      </div>
+    </header>
+
+    <div id="field">
+      <div class="sky">
+        <div class="sun"></div>
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+        <div class="board">
+          <div class="board-top"><span class="live"></span>LIVE · 낮 경기</div>
+          <div class="board-score"><span class="team">매점</span><span id="boardScore">0 : 0</span><span class="team">관중</span></div>
+          <div class="board-inning" id="boardInning">1회말 · 0아웃</div>
+        </div>
+      </div>
+      <div class="stands"><svg id="crowd" viewBox="0 0 390 62" preserveAspectRatio="none"></svg></div>
+      <div class="wall"><span>NANGMAN PARK</span></div>
+      <div class="grass"></div>
+      <div id="slots"></div>
+      <div id="events"></div>
+      <div id="feverGlow"></div>
+    </div>
+
+    <div id="staffbar">
+      <div class="staff-av" id="staffAv"></div>
+      <div class="staff-mid">
+        <div class="staff-r1">
+          <span class="staff-name">알바 1호</span>
+          <span class="staff-state" id="staffState">대기 중</span>
+        </div>
+        <div class="staff-bar"><i id="staffFill"></i></div>
+      </div>
+      <button class="staff-btn off" id="staffBtn">충전</button>
+    </div>
+
+    <div id="counter">
+      <div class="counter-top"><span><span class="ui-ic" data-ic="pan"></span> 조리대 <b id="cookHint">탭해서 조리</b></span><span id="trayCnt">트레이 0/6</span></div>
+      <div id="stations"></div>
+    </div>
+
+    <div id="traybar">
+      <div class="tray-label">트레이</div>
+      <div id="tray"></div>
+    </div>
+
+    <div id="banner"><div class="b1"></div><div class="b2"></div></div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="result" class="screen">
+    <div class="res-wrap">
+      <div class="res-kicker" id="resKicker">STAGE 1-1 RESULT</div>
+      <div class="res-stars" id="resStars"><span class="st">★</span><span class="st">★</span><span class="st">★</span></div>
+      <div class="res-title" id="resTitle">영업 종료!</div>
+      <div class="res-card">
+        <div class="res-row"><span>오늘 매출</span><b id="resSales">0원</b></div>
+        <div class="res-row dim"><span>목표 매출</span><b id="resGoal">0원</b></div>
+        <div class="res-line"></div>
+        <div class="res-row"><span>최고 콤보</span><b id="resCombo">0</b></div>
+        <div class="res-row"><span>콤보 보너스</span><b id="resComboBonus">+0원</b></div>
+        <div class="res-row"><span>손님 이탈</span><b id="resRuns">0명</b></div>
+        <div class="res-row"><span>도둑 피해</span><b id="resStolen">0원</b></div>
+        <div class="res-row hi"><span>이벤트 SP</span><b id="resSp">0</b></div>
+      </div>
+      <div class="res-rewards">
+        <div><small>GOLD</small><span id="resGold">+0</span></div>
+        <div><small>SP</small><span id="resSpEarn">+0</span></div>
+      </div>
+      <div class="res-actions">
+        <button id="btnRetry" class="btn ghost">다시</button>
+        <button id="btnShopRes" class="btn ghost">상점</button>
+        <button id="btnNext" class="btn primary">다음 스테이지</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="fx"></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+"use strict";
+/* =========================================================
+   《야구장 매점 사장님》 1챕터 프로토타입
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- UI 아이콘 (외부 이미지 미사용, 인라인 SVG) ---------- */
+const UI_ICONS = {
+  coin: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffcf3f" stroke="#dfa100" stroke-width="1.7"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#e6ab12" stroke-width="1.3"/><text x="12" y="15.6" font-size="8" text-anchor="middle" font-weight="900" fill="#9a6a00" font-family="system-ui,sans-serif">₩</text></svg>`,
+  bolt: `<svg viewBox="0 0 24 24"><path d="M13.4 2.5L4.6 13.6h5.2l-.9 7.9 9.2-11.6h-5.4z" fill="#4dc3ff" stroke="#1b8fc9" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+  ball: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#c3cedb" stroke-width="1.5"/><path d="M6.2 6.2c2.9 2.2 3.4 9.2 0 11.6M17.8 6.2c-2.9 2.2-3.4 9.2 0 11.6" stroke="#d94a3d" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`,
+  sound: `<svg viewBox="0 0 24 24"><path d="M4 9.2h3.6L13 5.2v13.6L7.6 14.8H4z" fill="#3a5473"/><path d="M16 8.6a5 5 0 0 1 0 6.8M18.6 6a8.6 8.6 0 0 1 0 12" stroke="#3a5473" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>`,
+  mute: `<svg viewBox="0 0 24 24"><path d="M4 9.2h3.6L13 5.2v13.6L7.6 14.8H4z" fill="#8798a8"/><path d="M16 9.2l5 5.6M21 9.2l-5 5.6" stroke="#c0392b" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  fire: `<svg viewBox="0 0 24 24"><path d="M12 2c3.2 4.6 6.4 6.6 6.4 11a6.4 6.4 0 0 1-12.8 0c0-2.6 1.6-4.4 3-6.2.7 1.5 1.4 2.1 2.4 2.4-.4-2.6-.6-4.6 1-7.2z" fill="#ff7a3d"/><path d="M12 12.4c1.5 2 3 2.8 3 5a3 3 0 0 1-6 0c0-1.4.8-2.4 1.6-3.4.3.7.7 1 1.4 1.2-.2-1-.2-1.6 0-2.8z" fill="#ffd166"/></svg>`,
+  staff: `<svg viewBox="0 0 24 24"><path d="M6.5 10a3.2 3.2 0 1 1 2.2-5.4 3.3 3.3 0 0 1 6.6 0A3.2 3.2 0 1 1 17.5 10v1.6h-11z" fill="#fff" stroke="#b9cbdc" stroke-width="1.4"/><rect x="6.5" y="12" width="11" height="8.4" rx="2" fill="#f4f9ff" stroke="#b9cbdc" stroke-width="1.4"/><path d="M9.6 15.4h4.8" stroke="#b9cbdc" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+  hourglass: `<svg viewBox="0 0 24 24"><path d="M7 3.2h10v3.2L13 12l4 5.6v3.2H7v-3.2L11 12 7 6.4z" fill="#ffd166" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.4 5.4h5.2L12 9z" fill="#e6b93a"/></svg>`,
+  pan: `<svg viewBox="0 0 24 24"><ellipse cx="10" cy="13" rx="7" ry="5.6" fill="#4a5c72"/><ellipse cx="10" cy="12" rx="5.4" ry="4.2" fill="#6b7f96"/><rect x="15.4" y="11.2" width="7" height="2.8" rx="1.4" fill="#3c4c60"/><circle cx="8" cy="11" r="1.1" fill="#ffd166"/></svg>`,
+  money: `<svg viewBox="0 0 24 24"><rect x="2.6" y="6.4" width="18.8" height="11.2" rx="2" fill="#a8e3b8" stroke="#3a9e56" stroke-width="1.4"/><circle cx="12" cy="12" r="3.1" fill="#f2fff6" stroke="#3a9e56" stroke-width="1.3"/><path d="M12 10.2v3.6M10.9 11.2h2.2M10.9 12.9h2.2" stroke="#3a9e56" stroke-width="1" stroke-linecap="round"/></svg>`,
+  lock: `<svg viewBox="0 0 24 24"><rect x="5" y="10.4" width="14" height="9.6" rx="2.4" fill="#b9c9d8"/><path d="M8.4 10.4V8a3.6 3.6 0 0 1 7.2 0v2.4" fill="none" stroke="#b9c9d8" stroke-width="2"/></svg>`
+};
+function hydrateIcons(root) {
+  (root || document).querySelectorAll('[data-ic]').forEach(n => {
+    const k = n.dataset.ic;
+    if (UI_ICONS[k] && n.innerHTML === '') n.innerHTML = UI_ICONS[k];
+  });
+}
+
+/* ---------- 메뉴 정의 ---------- */
+const MENUS = {
+  beer:    { name: '생맥주', price: 4000, cook: 820 },
+  hotdog:  { name: '핫도그', price: 3500, cook: 1000 },
+  chicken: { name: '치킨',   price: 9000, cook: 1550 },
+  tteok:   { name: '떡볶이', price: 5500, cook: 1180 },
+  pretzel: { name: '프레첼', price: 3000, cook: 880 }
+};
+const MENU_KEYS = Object.keys(MENUS);
+
+const ICONS = {
+  beer: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="15" width="21" height="26" rx="4" fill="#f7b53c"/><rect x="11" y="15" width="21" height="9" rx="4" fill="#ffd97a"/><path d="M33 20h6.5a4 4 0 0 1 0 11H33" fill="none" stroke="#d98f1c" stroke-width="3.2"/><rect x="11" y="15" width="21" height="26" rx="4" fill="none" stroke="#c97f16" stroke-width="2.2"/><circle cx="16.5" cy="11.5" r="5" fill="#fff"/><circle cx="23.5" cy="9" r="6" fill="#fff"/><circle cx="30" cy="12" r="4.4" fill="#fff"/><circle cx="17.5" cy="27" r="1.9" fill="#fff" opacity=".75"/><circle cx="25" cy="33" r="1.5" fill="#fff" opacity=".65"/></svg>`,
+  hotdog: `<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-28 24 24)"><rect x="5" y="16" width="38" height="17" rx="8.5" fill="#f2bd6e"/><rect x="5" y="16" width="38" height="6" rx="3" fill="#f9cf90"/><rect x="9" y="18.5" width="30" height="10.5" rx="5.2" fill="#bb5730"/><path d="M11 24.5q3.2-3.2 6.4 0t6.4 0 6.4 0 6.4 0" stroke="#ffd23f" stroke-width="2.6" fill="none" stroke-linecap="round"/></g></svg>`,
+  chicken: `<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-35 24 24)"><circle cx="27" cy="15" r="10.6" fill="#9c551d"/><circle cx="27" cy="15" r="8.8" fill="#c47f3a"/><circle cx="21" cy="20.5" r="8.6" fill="#9c551d"/><circle cx="21" cy="20.5" r="6.8" fill="#c47f3a"/><circle cx="25" cy="10.5" r="3.6" fill="#d99a52" opacity=".55"/><path d="M17.5 26.5l-5 6" stroke="#f7ecd8" stroke-width="4.8" stroke-linecap="round"/><circle cx="10.6" cy="34" r="3.1" fill="#f7ecd8"/><circle cx="13.8" cy="31.6" r="2.7" fill="#f7ecd8"/></g></svg>`,
+  tteok: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6.5 22h35c0 10.4-7.8 17-17.5 17S6.5 32.4 6.5 22z" fill="#f8f2e6"/><path d="M6.5 22h35c0 3-7.8 5-17.5 5S6.5 25 6.5 22z" fill="#efe6d4"/><ellipse cx="24" cy="21.5" rx="16.4" ry="5.4" fill="#d63b2f"/><ellipse cx="24" cy="21" rx="15" ry="4.4" fill="#e14b3a"/><rect x="12.5" y="17.6" width="12" height="6.2" rx="3.1" fill="#fff4e6" transform="rotate(-10 18.5 20.7)"/><rect x="21" y="21.4" width="12" height="6.2" rx="3.1" fill="#ffeedd" transform="rotate(8 27 24.5)"/><rect x="17" y="14.6" width="10" height="5.4" rx="2.7" fill="#fffaf2" transform="rotate(4 22 17.3)"/><circle cx="16" cy="22" r="1.6" fill="#8f2418" opacity=".4"/><circle cx="31" cy="19" r="1.4" fill="#8f2418" opacity=".35"/><path d="M12 17.6q2-2.4 4.4-1.4M28 14.6q2-2 4.2-1.2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/></svg>`,
+  pretzel: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="18" r="9.6" fill="none" stroke="#a9662f" stroke-width="6.2"/><path d="M16.6 25.4c-3.6 4-2.6 9.8 1.5 10.8 3 .7 5.6-1 5.6-3.4 0-2.1-1.9-3.4-3.6-2.7" fill="none" stroke="#a9662f" stroke-width="6" stroke-linecap="round"/><path d="M31.4 25.4c3.6 4 2.6 9.8-1.5 10.8-3 .7-5.6-1-5.6-3.4 0-2.1 1.9-3.4 3.6-2.7" fill="none" stroke="#a9662f" stroke-width="6" stroke-linecap="round"/><circle cx="18.6" cy="14" r="1.2" fill="#fff" opacity=".85"/><circle cx="29.4" cy="14" r="1.2" fill="#fff" opacity=".85"/><circle cx="24" cy="9.6" r="1.1" fill="#fff" opacity=".7"/></svg>`
+};
+
+/* ---------- 스테이지 ---------- */
+const STAGES = [
+  { n: 1, name: '1회말 · 개점', target: 170000, menus: ['beer', 'hotdog', 'chicken', 'tteok'], customers: 3, patience: 27, spawn: 2.7, drainMul: 1.00, staff: false },
+  { n: 2, name: '2회말 · 장사 시작', target: 210000, menus: ['beer', 'hotdog', 'chicken', 'tteok', 'pretzel'], customers: 3, patience: 25, spawn: 2.5, drainMul: 1.05, staff: false },
+  { n: 3, name: '3회말 · 만원 관중', target: 250000, menus: ['beer', 'hotdog', 'chicken', 'tteok', 'pretzel'], customers: 4, patience: 23, spawn: 2.3, drainMul: 1.10, staff: false },
+  { n: 4, name: '7회말 · 알바 합류', target: 290000, menus: ['beer', 'hotdog', 'chicken', 'tteok', 'pretzel'], customers: 4, patience: 21.5, spawn: 2.15, drainMul: 1.15, staff: true },
+  { n: 5, name: '9회말 · 마지막 영업', target: 330000, menus: ['beer', 'hotdog', 'chicken', 'tteok', 'pretzel'], customers: 4, patience: 20, spawn: 2.0, drainMul: 1.20, staff: true }
+];
+
+/* ---------- 저장 ---------- */
+const SAVE_KEY = 'bbstore_v1';
+function defaultState() {
+  return {
+    gold: 8000, sp: 4,
+    up: { cook: 0, staff: 0 },          // 골드 업그레이드 0~5
+    skills: { patience: 1, cook: 1, income: 1 }, // SP 스킬 1~3
+    stars: {},                          // {stage: stars}
+    trial: false,
+    sound: true
+  };
+}
+let state = defaultState();
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      state = Object.assign(defaultState(), s);
+      state.up = Object.assign({ cook: 0, staff: 0 }, s.up || {});
+      state.skills = Object.assign({ patience: 1, cook: 1, income: 1 }, s.skills || {});
+      state.stars = s.stars || {};
+    }
+  } catch (e) { /* 저장소를 못 쓰는 환경도 정상 동작 */ }
+}
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+load();
+
+/* ---------- 사운드 ---------- */
+const Sound = {
+  on: true, ctx: null,
+  init() {
+    if (!this.ctx) {
+      try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ctx = null; }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') { this.ctx.resume(); }
+  },
+  tone(f, dur = 0.12, type = 'sine', vol = 0.11, delay = 0, f2 = null) {
+    if (!this.on || !this.ctx) return;
+    const t0 = this.ctx.currentTime + delay;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t0);
+    if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  },
+  noise(dur = 0.12, vol = 0.06) {
+    if (!this.on || !this.ctx) return;
+    const sr = this.ctx.sampleRate, len = Math.floor(sr * dur);
+    const buf = this.ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    src.buffer = buf; g.gain.value = vol;
+    src.connect(g); g.connect(this.ctx.destination); src.start();
+  },
+  play(name, v = 0) {
+    if (!this.on) return;
+    this.init();
+    switch (name) {
+      case 'tap':   this.tone(660, 0.05, 'sine', 0.045); break;
+      case 'cook':  this.tone(500, 0.07, 'square', 0.05, 0, 700); break;
+      case 'ready': this.tone(880, 0.08, 'triangle', 0.08); this.tone(1245, 0.09, 'triangle', 0.06, 0.06); break;
+      case 'serve': {
+        const base = 620 + Math.min(10, v) * 26;
+        this.tone(base, 0.08, 'triangle', 0.10);
+        this.tone(base * 1.5, 0.1, 'sine', 0.07, 0.05);
+        break;
+      }
+      case 'wrong': this.tone(180, 0.16, 'sawtooth', 0.07, 0, 90); break;
+      case 'full':  this.tone(240, 0.1, 'square', 0.06, 0, 160); break;
+      case 'fever':
+        [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.09, i * 0.08));
+        break;
+      case 'ball':  this.tone(900, 0.06, 'square', 0.09); this.tone(1400, 0.08, 'sine', 0.07, 0.04); break;
+      case 'gold':
+        [880, 1108, 1318, 1760].forEach((f, i) => this.tone(f, 0.14, 'sine', 0.08, i * 0.06));
+        break;
+      case 'steal': this.tone(320, 0.18, 'sawtooth', 0.08, 0, 120); this.noise(0.16, 0.05); break;
+      case 'tired': this.tone(300, 0.12, 'square', 0.06, 0); this.tone(220, 0.16, 'square', 0.05, 0.1); break;
+      case 'charge': this.tone(400, 0.1, 'sine', 0.09, 0, 900); this.tone(900, 0.12, 'triangle', 0.07, 0.1); break;
+      case 'start': [392, 523, 659, 784].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.08, i * 0.09)); break;
+      case 'clear': [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.26, 'triangle', 0.09, i * 0.11)); break;
+      case 'fail': this.tone(392, 0.3, 'sine', 0.09, 0, 200); break;
+    }
+  }
+};
+Sound.on = state.sound;
+
+/* =========================================================
+   아트 : 손님 / 알바 SVG
+   ========================================================= */
+const TEAMS = [
+  { main: '#2b7dc4', dark: '#1c5c95', name: '블루' },
+  { main: '#e8543f', dark: '#b8382a', name: '레드' },
+  { main: '#2fa95a', dark: '#1e7f40', name: '그린' },
+  { main: '#f0a800', dark: '#b57d00', name: '옐로' },
+  { main: '#7a5cd6', dark: '#5940ab', name: '퍼플' }
+];
+
+function customerSVG(team, mood, num) {
+  const t = team;
+  const eyes = mood === 'happy'
+    ? `<path d="M25.5 23.4q2.2-2.8 4.4 0" stroke="#2b2b2b" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+       <path d="M35.5 23.4q2.2-2.8 4.4 0" stroke="#2b2b2b" stroke-width="1.9" fill="none" stroke-linecap="round"/>`
+    : mood === 'angry'
+    ? `<path d="M24.6 21.4l4.4 1.6M40.4 21.4l-4.4 1.6" stroke="#2b2b2b" stroke-width="1.7" stroke-linecap="round"/>
+       <circle cx="27" cy="24.6" r="1.8" fill="#2b2b2b"/><circle cx="37" cy="24.6" r="1.8" fill="#2b2b2b"/>`
+    : `<circle cx="27" cy="23.6" r="1.9" fill="#2b2b2b"/><circle cx="37" cy="23.6" r="1.9" fill="#2b2b2b"/>
+       <circle cx="27.6" cy="23" r="0.6" fill="#fff"/><circle cx="37.6" cy="23" r="0.6" fill="#fff"/>`;
+  const mouth = mood === 'happy'
+    ? `<path d="M28 29.2q4 3.6 8 0" stroke="#b4543b" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+    : mood === 'angry'
+    ? `<path d="M28.6 31.2q3.4-2.8 6.8 0" stroke="#b4543b" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+    : `<path d="M29.2 30.2h5.6" stroke="#b4543b" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  const sweat = mood === 'angry'
+    ? `<path d="M45.5 17.5c2.2 3.2 2.2 5 .2 5s-2.4-1.8-.2-5z" fill="#7fd3ff" opacity=".95"/>` : '';
+  const brows = mood === 'angry' ? '' : `<path d="M25.4 19.7q2-1.1 4-.2M38.6 19.7q-2-1.1-4-.2" stroke="${t.dark}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".55"/>`;
+  return `<svg viewBox="0 0 64 84" aria-hidden="true">
+    <ellipse cx="32" cy="80" rx="19" ry="3.4" fill="rgba(20,50,20,.18)"/>
+    <rect x="23.5" y="57" width="7.5" height="17" rx="3.4" fill="#3a4a63"/>
+    <rect x="33" y="57" width="7.5" height="17" rx="3.4" fill="#3a4a63"/>
+    <rect x="21" y="71" width="10.5" height="5.5" rx="2.7" fill="#20304a"/>
+    <rect x="32.5" y="71" width="10.5" height="5.5" rx="2.7" fill="#20304a"/>
+    <path d="M17 37.5q15-7.5 30 0l-2.6 21.5H19.6z" fill="${t.main}"/>
+    <path d="M17 37.5q15-7.5 30 0l-.8 6.4q-14.2-6.6-28.4 0z" fill="rgba(255,255,255,.18)"/>
+    <rect x="12.5" y="37.5" width="7" height="15" rx="3.5" fill="${t.main}"/>
+    <rect x="44.5" y="37.5" width="7" height="15" rx="3.5" fill="${t.main}"/>
+    <circle cx="16" cy="54" r="3.4" fill="#ffd9b8"/>
+    <circle cx="48" cy="54" r="3.4" fill="#ffd9b8"/>
+    <text x="32" y="53" font-size="10.5" font-weight="900" text-anchor="middle" fill="rgba(255,255,255,.92)" font-family="system-ui,sans-serif">${num}</text>
+    <circle cx="32" cy="22.5" r="13" fill="#ffd9b8"/>
+    <path d="M19.6 19.4a12.4 12.4 0 0 1 24.8 0z" fill="${t.dark}"/>
+    <path d="M44.4 18.4h6.2a2.9 2.9 0 0 1 0 5.8h-6.2z" fill="${t.dark}"/>
+    <circle cx="32" cy="8.4" r="1.9" fill="${t.dark}"/>
+    ${brows}${eyes}${mouth}${sweat}
+  </svg>`;
+}
+
+function staffSVG() {
+  return `<svg viewBox="0 0 48 58" aria-hidden="true">
+    <ellipse cx="24" cy="55" rx="14" ry="2.6" fill="rgba(20,50,20,.16)"/>
+    <rect x="17" y="40" width="5.5" height="12" rx="2.6" fill="#3a4a63"/>
+    <rect x="25" y="40" width="5.5" height="12" rx="2.6" fill="#3a4a63"/>
+    <path d="M12 26q12-5.5 24 0l-2 15H14z" fill="#2fa95a"/>
+    <path d="M20 26h8v15h-8z" fill="#fffdf5"/>
+    <path d="M22 26h4v15h-4z" fill="#dbe9d9" opacity=".7"/>
+    <rect x="9" y="26" width="5.4" height="11" rx="2.7" fill="#2fa95a"/>
+    <rect x="33.6" y="26" width="5.4" height="11" rx="2.7" fill="#2fa95a"/>
+    <circle cx="11.7" cy="38.6" r="2.7" fill="#ffd9b8"/>
+    <circle cx="36.3" cy="38.6" r="2.7" fill="#ffd9b8"/>
+    <circle cx="24" cy="16" r="9.6" fill="#ffd9b8"/>
+    <path d="M14.8 13.6a9.2 9.2 0 0 1 18.4 0z" fill="#2b7dc4"/>
+    <path d="M33 12.8h4.6a2.2 2.2 0 0 1 0 4.4H33z" fill="#2b7dc4"/>
+    <circle cx="21" cy="17" r="1.4" fill="#2b2b2b"/><circle cx="27" cy="17" r="1.4" fill="#2b2b2b"/>
+    <path d="M21.6 21q2.4 2.2 4.8 0" stroke="#b4543b" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/* =========================================================
+   게임 상태
+   ========================================================= */
+const Game = {
+  running: false, ended: false, stageIdx: 0, cfg: STAGES[0],
+  t: 0, last: 0, timeLeft: 90,
+  sales: 0, combo: 0, bestCombo: 0, runs: 0, maxRuns: 2,
+  feverActive: false, feverUntil: 0,
+  tray: [], selected: null,
+  customers: [], stations: [],
+  staff: { active: false, stamina: 100, tired: false, serveTimer: 0 },
+  peak: { triggered: false, active: false, end: 0 },
+  spawnTimer: 0, nextEvent: 6, evCount: 0, spEarned: 0, stolen: 0,
+  slots: []
+};
+
+/* ---------- HUD ---------- */
+const el = {
+  hudStage: $('#hudStage'), timerBar: $('#timerBar'), timeText: $('#timeText'),
+  salesNow: $('#salesNow'), salesGoal: $('#salesGoal'), runsChip: $('#runsChip'),
+  comboChip: $('#comboChip'), feverBar: $('#feverBar'), feverLabel: $('#feverLabel'),
+  slots: $('#slots'), events: $('#events'), staffbar: $('#staffbar'), staffFill: $('#staffFill'),
+  staffState: $('#staffState'), staffBtn: $('#staffBtn'), staffAv: $('#staffAv'),
+  stations: $('#stations'), tray: $('#tray'), trayCnt: $('#trayCnt'),
+  boardScore: $('#boardScore'), boardInning: $('#boardInning'),
+  banner: $('#banner'), feverGlow: $('#feverGlow'), field: $('#field'), fx: $('#fx'), toast: $('#toast'),
+  cookHint: $('#cookHint')
+};
+
+/* ---------- 배경 관중 ---------- */
+function buildCrowd(svg, w, h, rows, cols) {
+  if (!svg) return;
+  const colors = ['#ff6b6b', '#ffd166', '#4cc9f0', '#f4a261', '#e9c46a', '#a3d977', '#f78fb3', '#b8b8ff', '#ffffff'];
+  let s = '';
+  for (let r = 0; r < rows; r++) {
+    for (let i = 0; i < cols; i++) {
+      const x = Math.min(w - 9, 7 + i * ((w - 14) / (cols - 1)) + (r % 2 ? 5 : 0));
+      const y = 9 + r * ((h - 14) / Math.max(1, rows - 1)) * 0.92;
+      const c = colors[(i * 3 + r * 5) % colors.length];
+      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.3" fill="${c}" opacity="${(0.5 + 0.14 * ((i * 7 + r * 3) % 4)).toFixed(2)}"/>`;
+    }
+  }
+  svg.innerHTML = s;
+}
+buildCrowd($('#crowd'), 390, 62, 4, 27);
+buildCrowd($('#crowdLobby'), 390, 74, 4, 28);
+
+/* ---------- 화면 전환 ---------- */
+function showScreen(id) {
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+}
+
+/* ---------- 로비 ---------- */
+function renderLobby() {
+  $('#lobbyGold').textContent = fmt(state.gold);
+  $('#lobbySp').textContent = fmt(state.sp);
+  $('#trialStaff').checked = !!state.trial;
+  const list = $('#stageList');
+  list.innerHTML = '';
+  STAGES.forEach((st, i) => {
+    const stStars = state.stars[st.n] || 0;
+    const locked = i > 0 && !(state.stars[STAGES[i - 1].n] >= 1);
+    const btn = document.createElement('button');
+    btn.className = 'stage-card' + (i === Game.stageIdx ? ' sel' : '') + (locked ? ' lock' : '');
+    btn.dataset.s = i;
+    btn.innerHTML = `
+      <div class="sc-badge">${st.n}</div>
+      <div class="sc-mid">
+        <div class="sc-name">${st.name}</div>
+        <div class="sc-meta">목표 ${fmt(st.target)}원 · ${st.menus.length}메뉴 · 손님 ${st.customers}</div>
+      </div>
+      <div class="sc-stars">${[1, 2, 3].map(k => `<span class="${k <= stStars ? '' : 'off'}">★</span>`).join('')}</div>`;
+    if (locked) {
+      btn.querySelector('.sc-stars').outerHTML = `<div class="sc-lock">${UI_ICONS.lock}</div>`;
+    }
+    btn.addEventListener('click', () => {
+      if (locked) { toast('이전 스테이지를 1성 이상으로 클리어해야 열립니다'); Sound.play('full'); return; }
+      Game.stageIdx = i;
+      Sound.play('tap');
+      renderLobby();
+    });
+    list.appendChild(btn);
+  });
+  $('#btnStart').textContent = '시작하기';
+}
+
+/* ---------- 상점 ---------- */
+const GOLD_UP = [
+  { key: 'cook', name: '조리 속도', icon: 'fire', desc: 'Lv.1당 조리 시간 -8%', max: 5, costs: [4000, 8000, 14000, 22000, 32000] },
+  { key: 'staff', name: '알바 효율', icon: 'staff', desc: 'Lv.1당 피로 -10% · 서빙 -8%', max: 5, costs: [5000, 9000, 15000, 23000, 33000] }
+];
+const SP_UP = [
+  { key: 'patience', name: '인내심 스킬', icon: 'hourglass', desc: '손님 인내심 +12%', max: 3, costs: [2, 4] },
+  { key: 'cook', name: '조리 스킬', icon: 'pan', desc: '조리 속도 +8%', max: 3, costs: [2, 4] },
+  { key: 'income', name: '수익 스킬', icon: 'money', desc: '매출 +6%', max: 3, costs: [2, 4] }
+];
+
+function renderShop() {
+  $('#shopGold').textContent = fmt(state.gold);
+  $('#shopSp').textContent = fmt(state.sp);
+  const gWrap = $('#goldUpgrades'); gWrap.innerHTML = '';
+  GOLD_UP.forEach(u => {
+    const lv = state.up[u.key] || 0;
+    const maxed = lv >= u.max;
+    const cost = maxed ? 0 : u.costs[lv];
+    const row = document.createElement('div'); row.className = 'up';
+    row.innerHTML = `
+      <div class="up-ico">${UI_ICONS[u.icon]}</div>
+      <div class="up-mid">
+        <div class="up-name">${u.name} <span style="color:#88a0b8;font-weight:800">Lv.${lv}/${u.max}</span></div>
+        <div class="up-desc">${u.desc}</div>
+        <div class="up-lv">${Array.from({ length: u.max }, (_, k) => `<i class="${k < lv ? 'on' : ''}"></i>`).join('')}</div>
+      </div>
+      <button class="up-buy" ${maxed || state.gold < cost ? 'disabled' : ''}>${maxed ? 'MAX' : `<span class="buy-ic">${UI_ICONS.coin}</span>` + fmt(cost)}</button>`;
+    if (!maxed) {
+      row.querySelector('.up-buy').addEventListener('click', () => {
+        if (state.gold < cost) { toast('골드가 부족해요'); Sound.play('wrong'); return; }
+        state.gold -= cost; state.up[u.key] = lv + 1; save(); Sound.play('coin' in Sound ? 'serve' : 'serve', 3);
+        Sound.play('ready'); renderShop(); renderLobby();
+      });
+    }
+    gWrap.appendChild(row);
+  });
+  const sWrap = $('#spUpgrades'); sWrap.innerHTML = '';
+  SP_UP.forEach(u => {
+    const lv = state.skills[u.key] || 1;
+    const maxed = lv >= u.max;
+    const cost = maxed ? 0 : u.costs[lv - 1];
+    const row = document.createElement('div'); row.className = 'up';
+    row.innerHTML = `
+      <div class="up-ico">${UI_ICONS[u.icon]}</div>
+      <div class="up-mid">
+        <div class="up-name">${u.name} <span style="color:#88a0b8;font-weight:800">Lv.${lv}/${u.max}</span></div>
+        <div class="up-desc">${u.desc}</div>
+        <div class="up-lv">${Array.from({ length: u.max }, (_, k) => `<i class="${k < lv ? 'on' : ''}"></i>`).join('')}</div>
+      </div>
+      <button class="up-buy sp" ${maxed || state.sp < cost ? 'disabled' : ''}>${maxed ? 'MAX' : `<span class="buy-ic">${UI_ICONS.bolt}</span>` + cost}</button>`;
+    if (!maxed) {
+      row.querySelector('.up-buy').addEventListener('click', () => {
+        if (state.sp < cost) { toast('SP가 부족해요'); Sound.play('wrong'); return; }
+        state.sp -= cost; state.skills[u.key] = lv + 1; save(); Sound.play('gold');
+        renderShop(); renderLobby();
+      });
+    }
+    sWrap.appendChild(row);
+  });
+}
+
+/* =========================================================
+   게임 시작
+   ========================================================= */
+function stageCfg() { return Game.cfg; }
+function cookSpeedMul() {
+  let m = 1 - 0.08 * (state.up.cook || 0) - 0.08 * ((state.skills.cook || 1) - 1);
+  m = clamp(m, 0.45, 1);
+  if (Game.feverActive) m /= 1.5;
+  return m;
+}
+
+function buildSlots(n) {
+  el.slots.innerHTML = '';
+  el.slots.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+  Game.slots = [];
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div');
+    d.className = 'slot away';
+    d.dataset.i = i;
+    d.innerHTML = `
+      <div class="bubble"><div class="items"></div></div>
+      <div class="char"></div>
+      <div class="pat"><i></i></div>`;
+    d.addEventListener('pointerdown', ev => { ev.preventDefault(); tapCustomer(i); });
+    el.slots.appendChild(d);
+    Game.slots.push({
+      root: d, bubble: d.querySelector('.bubble'), items: d.querySelector('.items'),
+      char: d.querySelector('.char'), pat: d.querySelector('.pat'), patFill: d.querySelector('.pat i')
+    });
+  }
+}
+
+function buildStations() {
+  el.stations.innerHTML = '';
+  Game.stations = [];
+  Game.cfg.menus.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'station';
+    b.innerHTML = `<span class="si">${ICONS[m]}</span><span class="sn">${MENUS[m].name}</span><span class="prog"><i></i></span>`;
+    b.addEventListener('pointerdown', ev => { ev.preventDefault(); tapStation(m); });
+    const st = { menu: m, root: b, progEl: b.querySelector('.prog i'), cooking: false, ready: false, prog: 0, dur: 1 };
+    Game.stations.push(st);
+    el.stations.appendChild(b);
+  });
+}
+
+function buildTray() {
+  el.tray.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const d = document.createElement('div');
+    d.className = 'tray-slot';
+    d.dataset.i = i;
+    d.addEventListener('pointerdown', ev => { ev.preventDefault(); tapTray(i); });
+    el.tray.appendChild(d);
+  }
+}
+
+function startGame(idx) {
+  Game.stageIdx = idx;
+  Game.cfg = STAGES[idx];
+  Game.running = true; Game.ended = false;
+  Game.t = 0; Game.timeLeft = 90;
+  Game.sales = 0; Game.combo = 0; Game.bestCombo = 0; Game.runs = 0;
+  Game.feverActive = false; Game.feverUntil = 0;
+  Game.tray = []; Game.selected = null;
+  Game.customers = new Array(Game.cfg.customers).fill(null);
+  Game.staff = { active: !!Game.cfg.staff || !!state.trial, stamina: 100, tired: false, serveTimer: 0 };
+  Game.peak = { triggered: false, active: false, end: 0 };
+  Game.spawnTimer = 0.8; Game.nextEvent = 6.5; Game.spEarned = 0; Game.stolen = 0;
+
+  el.hudStage.textContent = `1-${Game.cfg.n}`;
+  el.salesGoal.textContent = `/ ${fmt(Game.cfg.target)}원`;
+  el.salesNow.textContent = '0';
+  el.runsChip.textContent = `이탈 0/${Game.maxRuns}`;
+  el.runsChip.classList.remove('danger');
+  el.comboChip.innerHTML = '콤보 <b>0</b>';
+  el.feverBar.classList.remove('on');
+  el.feverLabel.textContent = '이닝 피버';
+  el.timeText.textContent = '01:30';
+  el.timerBar.querySelector('i').style.width = '100%';
+  el.timerBar.classList.remove('hot', 'crit');
+  el.boardInning.textContent = '1회말 · 0아웃';
+  el.boardScore.textContent = '0 : 0';
+  el.feverGlow.classList.remove('on');
+  el.field.classList.remove('peak');
+  el.staffAv.innerHTML = staffSVG();
+  el.events.innerHTML = '';
+  el.fx.innerHTML = '';
+
+  buildSlots(Game.cfg.customers);
+  buildStations();
+  buildTray();
+  updateStaffUI(true);
+  showScreen('game');
+  Sound.play('start');
+  banner('플레이 볼!', `${Game.cfg.name} · 목표 ${fmt(Game.cfg.target)}원`, 'cool');
+  Game.last = performance.now();
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   메인 루프
+   ========================================================= */
+function loop(ts) {
+  if (!Game.running) return;
+  const dt = Math.min(0.06, (ts - Game.last) / 1000);
+  Game.last = ts;
+  Game.t += dt;
+  update(dt);
+  requestAnimationFrame(loop);
+}
+
+function update(dt) {
+  if (Game.ended) return;
+  const cfg = Game.cfg;
+
+  /* 시간 */
+  Game.timeLeft -= dt;
+  if (Game.timeLeft <= 0) { Game.timeLeft = 0; renderHUD(); endGame(); return; }
+
+  /* 피버 */
+  if (Game.feverActive && Game.t >= Game.feverUntil) {
+    Game.feverActive = false;
+    el.feverGlow.classList.remove('on');
+  }
+
+  /* 피크타임 */
+  if (!Game.peak.triggered && Game.timeLeft <= 45) {
+    Game.peak.triggered = true; Game.peak.active = true; Game.peak.end = Game.t + 15;
+    el.boardInning.textContent = '2회초 · 1아웃';
+    el.field.classList.add('peak');
+    setTimeout(() => el.field.classList.remove('peak'), 3200);
+    banner('이닝 교대 피크타임!', '15초 러시 · 손님 몰려옵니다', 'gold');
+    Sound.play('fever');
+    hideStaffTip();
+  }
+  if (Game.peak.active && Game.t >= Game.peak.end) {
+    Game.peak.active = false;
+    banner('피크타임 종료', '숨 고르세요!', 'cool');
+  }
+
+  /* 손님 스폰 */
+  Game.spawnTimer -= dt;
+  if (Game.spawnTimer <= 0) {
+    const free = Game.customers.findIndex(c => !c);
+    if (free >= 0) {
+      spawnCustomer(free);
+      const base = cfg.spawn * (Game.peak.active ? 0.52 : 1);
+      Game.spawnTimer = base * rnd(0.85, 1.2);
+    } else {
+      Game.spawnTimer = 0.4;
+    }
+  }
+
+  /* 손님 인내심 */
+  const patMul = 1 + 0.12 * ((state.skills.patience || 1) - 1);
+  for (let i = 0; i < Game.customers.length; i++) {
+    const c = Game.customers[i];
+    if (!c || c.leaving || c.complete) continue;
+    c.patience -= (100 / (cfg.patience * patMul)) * (Game.peak.active ? 1.15 : 1) * dt * 1.0;
+    if (c.patience <= 0) {
+      c.patience = 0;
+      customerLeaves(i, true);
+      continue;
+    }
+    const ratio = c.patience / 100;
+    const slot = Game.slots[i];
+    slot.patFill.style.transform = `scaleX(${clamp(ratio, 0, 1).toFixed(3)})`;
+    slot.pat.classList.toggle('warn', ratio <= 0.5 && ratio > 0.25);
+    slot.pat.classList.toggle('crit', ratio <= 0.25);
+    const mood = ratio > 0.55 ? 'happy' : ratio > 0.25 ? 'normal' : 'angry';
+    if (mood !== c.mood) { c.mood = mood; slot.char.innerHTML = customerSVG(c.team, mood, c.num); }
+  }
+
+  /* 조리 */
+  for (const st of Game.stations) {
+    if (!st.cooking) continue;
+    st.prog += dt / st.dur;
+    if (st.prog >= 1) {
+      st.cooking = false; st.prog = 1;
+      st.progEl.style.width = '0%';
+      st.root.classList.remove('cooking');
+      if (Game.tray.length < 6) {
+        addToTray(st.menu);
+      } else {
+        st.ready = true;
+        st.root.classList.add('ready');
+      }
+      Sound.play('ready');
+    } else {
+      st.progEl.style.width = (st.prog * 100).toFixed(1) + '%';
+    }
+  }
+
+  /* 알바 */
+  updateStaff(dt);
+
+  /* 이벤트 */
+  if (Game.t >= Game.nextEvent && Game.evCount < 2) {
+    spawnEvent();
+    Game.nextEvent = Game.t + rnd(5.0, 8.5);
+  }
+  updateEvents();
+
+  renderHUD();
+}
+
+/* =========================================================
+   HUD
+   ========================================================= */
+let hudCache = {};
+function renderHUD() {
+  const tl = Math.max(0, Game.timeLeft);
+  const mm = String(Math.floor(tl / 60)).padStart(2, '0');
+  const ss = String(Math.floor(tl % 60)).padStart(2, '0');
+  const tstr = `${mm}:${ss}`;
+  if (hudCache.t !== tstr) { el.timeText.textContent = tstr; hudCache.t = tstr; }
+  el.timerBar.querySelector('i').style.width = (tl / 90 * 100).toFixed(2) + '%';
+  el.timerBar.classList.toggle('hot', tl <= 30 && tl > 10);
+  el.timerBar.classList.toggle('crit', tl <= 10);
+
+  const s = fmt(Game.sales);
+  if (hudCache.s !== s) { el.salesNow.textContent = s; hudCache.s = s; }
+
+  if (hudCache.c !== Game.combo) {
+    el.comboChip.innerHTML = `콤보 <b>${Game.combo}</b>`;
+    el.comboChip.classList.add('pop');
+    setTimeout(() => el.comboChip.classList.remove('pop'), 160);
+    hudCache.c = Game.combo;
+  }
+  if (hudCache.r !== Game.runs) {
+    el.runsChip.textContent = `이탈 ${Game.runs}/${Game.maxRuns}`;
+    el.runsChip.classList.toggle('danger', Game.runs > Game.maxRuns);
+    hudCache.r = Game.runs;
+  }
+  /* 피버 게이지 */
+  if (Game.feverActive) {
+    const left = Math.max(0, Game.feverUntil - Game.t);
+    el.feverBar.classList.add('on');
+    el.feverBar.querySelector('i').style.width = (left / 8 * 100).toFixed(1) + '%';
+    if (hudCache.f !== 'F' + left.toFixed(1)) { el.feverLabel.textContent = `이닝 피버 ${left.toFixed(1)}초`; hudCache.f = 'F' + left.toFixed(1); }
+  } else {
+    el.feverBar.classList.remove('on');
+    const prog = (Game.combo % 5) / 5 * 100;
+    el.feverBar.querySelector('i').style.width = prog.toFixed(1) + '%';
+    const lab = `피버까지 ${5 - (Game.combo % 5)}콤보`;
+    if (hudCache.f !== lab) { el.feverLabel.textContent = lab; hudCache.f = lab; }
+    if (Game.combo > 0 && Game.combo % 5 === 0) {
+      // 콤보가 5의 배수에 도달한 프레임 처리 (게임 로직에서 처리됨)
+    }
+  }
+  /* 트레이 개수 */
+  if (hudCache.tr !== Game.tray.length) { el.trayCnt.textContent = `트레이 ${Game.tray.length}/6`; hudCache.tr = Game.tray.length; }
+  /* 스코어보드 */
+  if (hudCache.bd !== Game.combo) {
+    el.boardScore.textContent = `${Math.min(99, Game.combo)} : ${Math.min(99, Game.runs)}`;
+    hudCache.bd = Game.combo;
+  }
+}
+
+/* =========================================================
+   손님
+   ========================================================= */
+function spawnCustomer(idx) {
+  const cfg = Game.cfg;
+  const team = pick(TEAMS);
+  const num = 1 + Math.floor(Math.random() * 99);
+  const two = Math.random() < (Game.peak.active ? 0.62 : 0.5);
+  const items = [];
+  const used = new Set();
+  const count = two ? 2 : 1;
+  for (let k = 0; k < count; k++) {
+    let m;
+    let guard = 0;
+    do { m = pick(cfg.menus); guard++; } while (used.has(m) && guard < 20);
+    used.add(m);
+    items.push({ m, served: false });
+  }
+  const c = {
+    team, num, items, mood: 'happy', patience: 100,
+    leaving: false, complete: false, idx
+  };
+  Game.customers[idx] = c;
+  const slot = Game.slots[idx];
+  slot.char.innerHTML = customerSVG(team, 'happy', num);
+  slot.items.innerHTML = c.items.map(it => `<span class="oi" data-m="${it.m}">${ICONS[it.m]}</span>`).join('');
+  slot.patFill.style.transform = 'scaleX(1)';
+  slot.pat.classList.remove('warn', 'crit');
+  slot.root.classList.remove('away', 'leaving');
+  slot.root.style.animation = 'none';
+  void slot.root.offsetWidth;
+  slot.root.style.animation = '';
+}
+
+function refreshBubble(i) {
+  const c = Game.customers[i];
+  if (!c) return;
+  const slot = Game.slots[i];
+  slot.items.innerHTML = c.items.map(it => `<span class="oi${it.served ? ' done' : ''}" data-m="${it.m}">${ICONS[it.m]}</span>`).join('');
+}
+
+function tapCustomer(i) {
+  if (!Game.running || Game.ended) return;
+  const c = Game.customers[i];
+  if (!c || c.leaving || c.complete) return;
+  const need = c.items.filter(it => !it.served).map(it => it.m);
+  if (!need.length) return;
+
+  let trayIdx = -1, menuId = null;
+  if (Game.selected != null && Game.tray[Game.selected] && need.includes(Game.tray[Game.selected])) {
+    trayIdx = Game.selected; menuId = Game.tray[Game.selected];
+  } else {
+    for (let k = 0; k < Game.tray.length; k++) {
+      if (need.includes(Game.tray[k])) { trayIdx = k; menuId = Game.tray[k]; break; }
+    }
+  }
+  if (!menuId) {
+    toast('트레이에 맞는 메뉴가 없어요 · 먼저 조리하세요');
+    Sound.play('wrong');
+    shakeSlot(i);
+    return;
+  }
+  Game.tray.splice(trayIdx, 1);
+  Game.selected = null;
+  renderTray();
+  serveItem(i, menuId);
+}
+
+function serveItem(i, menuId) {
+  const c = Game.customers[i];
+  const idx = c.items.findIndex(it => !it.served && it.m === menuId);
+  if (idx < 0) return false;
+  c.items[idx].served = true;
+
+  /* 보상 */
+  const base = MENUS[menuId].price;
+  const incomeMul = 1 + 0.06 * ((state.skills.income || 1) - 1);
+  const tipRate = 0.06 + 0.02 * Math.min(Game.combo, 10);
+  const rev = Math.round(base * incomeMul);
+  const tip = Math.round(base * tipRate * (Game.feverActive ? 1.2 : 1));
+  Game.sales += rev + tip;
+
+  /* 콤보 */
+  Game.combo++;
+  Game.bestCombo = Math.max(Game.bestCombo, Game.combo);
+  if (Game.combo % 5 === 0) triggerFever();
+
+  Sound.play('serve', Game.combo);
+  refreshBubble(i);
+  const slot = Game.slots[i];
+  const oi = slot.items.querySelector(`.oi[data-m="${menuId}"]`);
+  if (oi) { oi.classList.add('hit'); setTimeout(() => oi.classList.remove('hit'), 320); }
+
+  const r = slot.root.getBoundingClientRect();
+  fxText(r.left + r.width / 2, r.top + 26, `+${fmt(rev)}`, 'coin');
+  if (tip > 0) fxText(r.left + r.width / 2 + 18, r.top + 46, `팁 +${fmt(tip)}`, 'tip');
+
+  /* 다중 주문: 첫 서빙 시 인내심 연장 */
+  if (c.items.filter(it => !it.served).length > 0) {
+    c.patience = Math.min(100, c.patience + 38);
+    toast('주문 1개 완료! 인내심이 조금 회복됐어요');
+  }
+
+  if (c.items.every(it => it.served)) completeCustomer(i);
+  return true;
+}
+
+function completeCustomer(i) {
+  const c = Game.customers[i];
+  c.complete = true;
+  c.mood = 'happy';
+  Game.slots[i].char.innerHTML = customerSVG(c.team, 'happy', c.num);
+  const slot = Game.slots[i];
+  slot.root.style.transition = 'transform .3s ease';
+  slot.root.style.transform = 'translateY(-8px)';
+  setTimeout(() => { slot.root.style.transform = ''; slot.root.style.transition = ''; }, 260);
+  const r = slot.root.getBoundingClientRect();
+  fxText(r.left + r.width / 2, r.top + 6, '맛있다!', 'tip');
+  setTimeout(() => customerLeaves(i, false), 340);
+}
+
+function customerLeaves(i, angry) {
+  const c = Game.customers[i];
+  if (!c || c.leaving) return;
+  c.leaving = true;
+  const slot = Game.slots[i];
+  if (angry) {
+    Game.runs++;
+    Game.combo = 0;
+    const r = slot.root.getBoundingClientRect();
+    fxText(r.left + r.width / 2, r.top + 20, '이탈!', 'bad');
+    Sound.play('wrong');
+    shakeSlot(i);
+    hideStaffTip();
+  }
+  slot.root.classList.add('leaving');
+  setTimeout(() => {
+    slot.root.classList.add('away');
+    slot.root.classList.remove('leaving');
+    Game.customers[i] = null;
+    Game.spawnTimer = Math.min(Game.spawnTimer, 0.55);
+  }, 420);
+}
+
+function shakeSlot(i) {
+  const s = Game.slots[i];
+  if (!s) return;
+  s.root.classList.add('shake');
+  setTimeout(() => s.root.classList.remove('shake'), 400);
+}
+
+/* =========================================================
+   피버
+   ========================================================= */
+function triggerFever() {
+  Game.feverActive = true;
+  Game.feverUntil = Game.t + 8;
+  el.feverGlow.classList.add('on');
+  banner('이닝 피버!', `${Game.combo}콤보 · 조리 1.5배 · 팁 +20%`, 'gold');
+  Sound.play('fever');
+}
+
+/* =========================================================
+   조리 & 트레이
+   ========================================================= */
+function tapStation(menu) {
+  if (!Game.running || Game.ended) return;
+  Sound.init();
+  const st = Game.stations.find(s => s.menu === menu);
+  if (!st) return;
+  if (st.ready) {
+    if (Game.tray.length >= 6) { toast('트레이가 가득 찼어요!'); Sound.play('full'); return; }
+    st.ready = false;
+    st.root.classList.remove('ready');
+    addToTray(menu);
+    Sound.play('ready');
+    return;
+  }
+  if (st.cooking) return;
+  if (Game.tray.length >= 6) { toast('트레이가 가득 찼어요! 손님에게 먼저 서빙하세요'); Sound.play('full'); return; }
+  st.cooking = true; st.prog = 0;
+  st.dur = (MENUS[menu].cook / 1000) * cookSpeedMul();
+  st.root.classList.add('cooking');
+  Sound.play('cook');
+}
+
+function addToTray(menu) {
+  if (Game.tray.length >= 6) return;
+  Game.tray.push(menu);
+  renderTray();
+  const i = Game.tray.length - 1;
+  const node = el.tray.children[i];
+  if (node) { node.classList.add('new'); setTimeout(() => node.classList.remove('new'), 280); }
+}
+
+function renderTray() {
+  for (let i = 0; i < 6; i++) {
+    const node = el.tray.children[i];
+    const m = Game.tray[i];
+    if (m) {
+      node.classList.add('filled');
+      node.innerHTML = `<span class="ti">${ICONS[m]}</span>`;
+    } else {
+      node.classList.remove('filled');
+      node.innerHTML = '';
+    }
+    node.classList.toggle('sel', Game.selected === i && !!m);
+  }
+  hudCache.tr = -1;
+  renderHUD();
+}
+
+function tapTray(i) {
+  if (!Game.running || Game.ended) return;
+  Sound.init();
+  if (!Game.tray[i]) { Game.selected = null; renderTray(); return; }
+  Game.selected = (Game.selected === i) ? null : i;
+  Sound.play('tap');
+  renderTray();
+}
+
+/* =========================================================
+   알바
+   ========================================================= */
+function updateStaff(dt) {
+  const s = Game.staff;
+  if (!s.active) return;
+  if (s.tired) { updateStaffUI(); return; }
+  const eff = 1 - 0.10 * (state.up.staff || 0);
+  s.stamina -= (100 / 17) * eff * dt;
+  if (s.stamina <= 0) {
+    s.stamina = 0; s.tired = true;
+    Sound.play('tired');
+    toast('알바 1호가 지쳤어요! 알바 카드를 탭해 충전하세요');
+  }
+  /* 위험한 손님 서빙 */
+  s.serveTimer -= dt;
+  if (s.serveTimer <= 0) {
+    let target = -1, worst = 0.34;
+    for (let i = 0; i < Game.customers.length; i++) {
+      const c = Game.customers[i];
+      if (!c || c.leaving || c.complete) continue;
+      const pending = c.items.filter(it => !it.served);
+      if (!pending.length) continue;
+      const ratio = c.patience / 100;
+      if (ratio < worst) { worst = ratio; target = i; }
+    }
+    if (target >= 0) {
+      const c = Game.customers[target];
+      const it = c.items.find(x => !x.served);
+      it.served = true;
+      const base = MENUS[it.m].price;
+      const rev = Math.round(base * 0.9);
+      Game.sales += rev;
+      Game.combo++;
+      Game.bestCombo = Math.max(Game.bestCombo, Game.combo);
+      if (Game.combo % 5 === 0) triggerFever();
+      refreshBubble(target);
+      const r = Game.slots[target].root.getBoundingClientRect();
+      fxText(r.left + r.width / 2, r.top + 18, `알바 서빙 +${fmt(rev)}`, 'sp');
+      Sound.play('serve', 2);
+      if (c.items.every(x => x.served)) completeCustomer(target);
+      s.serveTimer = 3.2 * (1 - 0.08 * (state.up.staff || 0));
+      s.stamina = Math.max(0, s.stamina - 6);
+    } else {
+      s.serveTimer = 0.6;
+    }
+  }
+  updateStaffUI();
+}
+
+let staffTipShown = false;
+function hideStaffTip() { staffTipShown = true; }
+
+function updateStaffUI(force) {
+  const s = Game.staff;
+  const locked = !s.active;
+  el.staffbar.classList.toggle('locked', locked);
+  el.staffbar.classList.toggle('tired', s.active && s.tired);
+  el.staffFill.style.transform = `scaleX(${clamp(s.stamina / 100, 0, 1).toFixed(3)})`;
+  if (locked) {
+    el.staffState.textContent = '스테이지 4부터 합류 · 체험 가능';
+    el.staffBtn.textContent = '체험';
+    el.staffBtn.className = 'staff-btn off';
+  } else if (s.tired) {
+    el.staffState.textContent = '체력 방전! 탭해서 충전';
+    el.staffBtn.textContent = '충전!';
+    el.staffBtn.className = 'staff-btn on';
+  } else {
+    const serving = s.stamina < 100;
+    el.staffState.textContent = serving ? '빈 손님 서빙 중' : '대기 중';
+    el.staffBtn.textContent = '충전';
+    el.staffBtn.className = 'staff-btn off';
+  }
+}
+
+function tapStaff() {
+  if (!Game.running) return;
+  const s = Game.staff;
+  if (!s.active) {
+    s.active = true; s.stamina = 100; s.tired = false;
+    el.staffbar.classList.add('charge');
+    setTimeout(() => el.staffbar.classList.remove('charge'), 420);
+    Sound.play('charge');
+    toast('알바 1호가 합류했어요! (미리 체험)');
+    updateStaffUI(true);
+    return;
+  }
+  if (s.tired) {
+    s.stamina = 100; s.tired = false;
+    el.staffbar.classList.add('charge');
+    setTimeout(() => el.staffbar.classList.remove('charge'), 420);
+    Sound.play('charge');
+    const r = el.staffbar.getBoundingClientRect();
+    fxText(r.left + 60, r.top - 4, '체력 풀충전!', 'sp');
+    updateStaffUI(true);
+  } else {
+    s.stamina = Math.min(100, s.stamina + 12);
+    Sound.play('tap');
+    updateStaffUI(true);
+  }
+}
+
+/* =========================================================
+   이벤트 (파울볼 / 골든볼 / 도둑)
+   ========================================================= */
+function spawnEvent() {
+  const roll = Math.random();
+  const types = roll < 0.5 ? 'foul' : roll < 0.8 ? 'thief' : 'gold';
+  const fieldRect = el.field.getBoundingClientRect();
+  const d = document.createElement('button');
+  d.className = 'ev ev-' + types;
+  const ev = { type: types, el: d, fieldRect };
+  if (types === 'thief') {
+    d.style.left = (8 + Math.random() * 60) + '%';
+    d.style.top = (54 + Math.random() * 9) + '%';
+    d.innerHTML = `<svg viewBox="0 0 54 64">
+      <ellipse cx="27" cy="60" rx="14" ry="3" fill="rgba(0,0,0,.18)"/>
+      <rect x="19" y="42" width="6" height="16" rx="3" fill="#2c3446"/>
+      <rect x="29" y="42" width="6" height="16" rx="3" fill="#2c3446"/>
+      <path d="M12 24q15-6 30 0l-3 20H15z" fill="#3a4256"/>
+      <path d="M20 22h14l-2 13h-10z" fill="#59637d"/>
+      <circle cx="27" cy="13" r="10" fill="#ffd9b8"/>
+      <path d="M17 11a10 10 0 0 1 20 0z" fill="#22293a"/>
+      <rect x="14" y="9" width="26" height="4" rx="2" fill="#22293a"/>
+      <rect x="19" y="13" width="16" height="5" rx="2.4" fill="#1a2030" opacity=".85"/>
+      <circle cx="23" cy="14.5" r="1.1" fill="#fff"/><circle cx="31" cy="14.5" r="1.1" fill="#fff"/>
+      <path d="M41 30c5-3 8 0 6 4-2 5-9 4-9 4z" fill="#d9b478"/>
+      <text x="27" y="22" font-size="7" text-anchor="middle" fill="#fff" font-weight="700" font-family="system-ui">$</text>
+      <g transform="translate(38 8)"><circle r="8" fill="#ffd166"/><text y="4" font-size="11" text-anchor="middle" font-family="system-ui" font-weight="900" fill="#7a4a00">!</text></g>
+    </svg><span class="hit-tag">도둑! 탭</span>`;
+  } else if (types === 'gold') {
+    d.style.top = (rnd(18, 40)) + '%';
+    d.innerHTML = `<svg viewBox="0 0 48 48"><defs><radialGradient id="gg" cx="35%" cy="30%"><stop offset="0" stop-color="#fff6c2"/><stop offset="55%" stop-color="#ffd23f"/><stop offset="100%" stop-color="#e09b00"/></radialGradient></defs><circle cx="24" cy="24" r="17" fill="url(#gg)" stroke="#b57d00" stroke-width="2"/><path d="M24 13l3.2 6.8 7.3 1-5.4 5.3 1.3 7.6L24 30l-6.4 3.7 1.3-7.6-5.4-5.3 7.3-1z" fill="#fff8d0" opacity=".9"/></svg><span class="hit-tag">골든볼</span>`;
+  } else {
+    d.style.top = (rnd(22, 46)) + '%';
+    d.innerHTML = `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#fff"/><path d="M11 13.5c6 3.5 9 9 9 10.5s-3 7-9 10.5" fill="none" stroke="#d94a3d" stroke-width="1.9"/><path d="M37 13.5c-6 3.5-9 9-9 10.5s3 7 9 10.5" fill="none" stroke="#d94a3d" stroke-width="1.9"/><circle cx="24" cy="24" r="17" fill="none" stroke="#c9d3de" stroke-width="1.4"/></svg><span class="hit-tag">파울볼</span>`;
+  }
+  d.addEventListener('pointerdown', ev2 => { ev2.preventDefault(); hitEvent(ev); });
+  el.events.appendChild(d);
+  Game.evCount++;
+  ev.until = Game.t + (types === 'thief' ? 3.0 : 2.4);
+  ev.timer = setTimeout(() => expireEvent(ev), (types === 'thief' ? 3.0 : 2.4) * 1000);
+  Game.activeEvents = Game.activeEvents || [];
+  Game.activeEvents.push(ev);
+}
+
+function hitEvent(ev) {
+  if (ev.done) return;
+  ev.done = true;
+  clearTimeout(ev.timer);
+  ev.el.classList.add('pop');
+  const r = ev.el.getBoundingClientRect();
+  if (ev.type === 'foul') {
+    Game.spEarned += 1; state.sp += 1;
+    Game.staff.stamina = Math.min(100, Game.staff.stamina + 15);
+    if (Game.staff.tired && Game.staff.stamina > 5) Game.staff.tired = false;
+    fxText(r.left + r.width / 2, r.top, '+1 SP', 'sp');
+    toast('파울볼 캐치! SP +1 · 알바 체력 +15');
+    Sound.play('ball');
+  } else if (ev.type === 'gold') {
+    Game.spEarned += 3; state.sp += 3;
+    Game.staff.stamina = Math.min(100, Game.staff.stamina + 25);
+    if (Game.staff.tired && Game.staff.stamina > 5) Game.staff.tired = false;
+    fxText(r.left + r.width / 2, r.top, '+3 SP', 'sp');
+    toast('골든볼! SP +3 · 알바 체력 +25');
+    Sound.play('gold');
+    banner('골든볼!', 'SP +3 · 알바 체력 회복', 'gold');
+  } else {
+    Game.spEarned += 1; state.sp += 1;
+    Game.staff.stamina = Math.min(100, Game.staff.stamina + 15);
+    if (Game.staff.tired && Game.staff.stamina > 5) Game.staff.tired = false;
+    Game.sales += 2000;
+    fxText(r.left + r.width / 2, r.top, '잡았다! +1 SP', 'sp');
+    toast('도둑 검거! SP +1 · 회수 2,000원');
+    Sound.play('ball');
+  }
+  save();
+  setTimeout(() => { ev.el.remove(); Game.evCount = Math.max(0, Game.evCount - 1); }, 280);
+  updateStaffUI(true);
+}
+
+function expireEvent(ev) {
+  if (ev.done) return;
+  ev.done = true;
+  const r = ev.el.getBoundingClientRect();
+  if (ev.type === 'thief' && Game.running) {
+    Game.stolen += 4000;
+    Game.sales = Math.max(0, Game.sales - 4000);
+    fxText(r.left + r.width / 2, r.top, '-4,000원', 'bad');
+    toast('도둑이 4,000원을 훔쳐갔어요!');
+    Sound.play('steal');
+  }
+  ev.el.remove();
+  Game.evCount = Math.max(0, Game.evCount - 1);
+}
+
+function updateEvents() {
+  /* CSS 애니메이션이 이동을 담당. 만료는 타이머가 처리 */
+}
+
+/* =========================================================
+   FX
+   ========================================================= */
+function fxText(x, y, text, cls) {
+  const d = document.createElement('div');
+  d.className = 'fxt ' + (cls || '');
+  d.textContent = text;
+  const host = el.fx.getBoundingClientRect();
+  d.style.left = (x - host.left) + 'px';
+  d.style.top = (y - host.top) + 'px';
+  el.fx.appendChild(d);
+  setTimeout(() => d.remove(), 1050);
+}
+
+let toastTimer = null;
+function toast(msg) {
+  el.toast.textContent = msg;
+  el.toast.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.toast.classList.remove('on'), 1700);
+}
+
+let bannerTimer = null;
+function banner(t1, t2, tone) {
+  el.banner.className = 'show ' + (tone || '');
+  el.banner.querySelector('.b1').textContent = t1;
+  el.banner.querySelector('.b2').textContent = t2 || '';
+  el.banner.querySelector('.b2').style.display = t2 ? '' : 'none';
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => { el.banner.className = (tone || ''); }, 1950);
+}
+
+/* =========================================================
+   종료 & 정산
+   ========================================================= */
+function endGame() {
+  if (Game.ended) return;
+  Game.ended = true;
+  Game.running = false;
+  Game.feverActive = false;
+  el.feverGlow.classList.remove('on');
+  document.querySelectorAll('.ev').forEach(e => e.remove());
+  Game.evCount = 0;
+
+  const ratio = Game.sales / Game.cfg.target;
+  let stars = 0;
+  if (ratio >= 1.5 && Game.runs <= Game.maxRuns) stars = 3;
+  else if (ratio >= 1.25 && Game.runs <= 4) stars = 2;
+  else if (ratio >= 1.0) stars = 1;
+
+  const prevStars = state.stars[Game.cfg.n] || 0;
+  if (stars > prevStars) state.stars[Game.cfg.n] = stars;
+
+  let gold = 0, sp = 0;
+  const comboBonus = Math.round(Game.bestCombo * 400);
+  if (stars > 0) {
+    gold = Math.round(Game.sales * 0.06) + stars * 1500 + comboBonus;
+    sp = stars;
+  } else {
+    gold = Math.round(Game.sales * 0.03) + comboBonus;
+    sp = 0;
+  }
+  state.gold += gold; state.sp += sp;
+  save();
+
+  $('#resKicker').textContent = `STAGE 1-${Game.cfg.n} · ${Game.cfg.name}`;
+  $('#resTitle').textContent = stars === 3 ? '완벽한 영업!' : stars === 2 ? '좋은 영업이었어요' : stars === 1 ? '영업 성공!' : '영업 실패…';
+  $('#resSales').textContent = fmt(Game.sales) + '원';
+  $('#resGoal').textContent = fmt(Game.cfg.target) + '원';
+  $('#resCombo').textContent = Game.bestCombo + '콤보';
+  $('#resComboBonus').textContent = '+' + fmt(comboBonus) + '골드';
+  $('#resRuns').textContent = Game.runs + '명';
+  $('#resStolen').textContent = fmt(Game.stolen) + '원';
+  $('#resSp').textContent = '+' + Game.spEarned;
+  $('#resGold').textContent = '+' + fmt(gold);
+  $('#resSpEarn').textContent = '+' + sp;
+
+  $$('#resStars .st').forEach((s, i) => {
+    s.classList.remove('on');
+    s.style.animation = 'none';
+    if (i < stars) {
+      setTimeout(() => { s.style.animation = ''; s.classList.add('on'); Sound.play('ready'); }, 260 + i * 260);
+    }
+  });
+
+  const nextIdx = Game.stageIdx + 1;
+  const nextBtn = $('#btnNext');
+  if (nextIdx < STAGES.length && stars >= 1) {
+    nextBtn.style.display = '';
+    nextBtn.textContent = '다음 스테이지';
+    nextBtn.dataset.go = nextIdx;
+  } else if (nextIdx >= STAGES.length && stars >= 1) {
+    nextBtn.style.display = '';
+    nextBtn.textContent = '챕터 완료 · 로비로';
+    nextBtn.dataset.go = 'lobby';
+  } else {
+    nextBtn.style.display = '';
+    nextBtn.textContent = stars >= 1 ? '다음 스테이지' : '다시 도전';
+    nextBtn.dataset.go = stars >= 1 ? (nextIdx < STAGES.length ? nextIdx : 'lobby') : 'retry';
+  }
+
+  setTimeout(() => showScreen('result'), 180);
+  setTimeout(() => Sound.play(stars >= 2 ? 'clear' : stars === 1 ? 'ready' : 'fail'), 200);
+  renderLobby();
+}
+
+/* =========================================================
+   UI 바인딩
+   ========================================================= */
+$('#btnStart').addEventListener('click', () => { Sound.init(); startGame(Game.stageIdx); });
+$('#btnShopLobby').addEventListener('click', () => { Sound.init(); renderShop(); showScreen('shop'); });
+$('#btnShopBack').addEventListener('click', () => { renderLobby(); showScreen('lobby'); });
+$('#trialStaff').addEventListener('change', e => {
+  state.trial = e.target.checked; save();
+  toast(state.trial ? '알바 1호 미리 체험 ON — 모든 스테이지에서 합류' : '알바 미리 체험 OFF');
+  if (Game.running) { Game.staff.active = Game.staff.active || state.trial; updateStaffUI(true); }
+});
+$('#btnSound').addEventListener('click', () => {
+  Sound.on = !Sound.on; state.sound = Sound.on; save();
+  $('#btnSound').innerHTML = Sound.on ? UI_ICONS.sound : UI_ICONS.mute;
+  if (Sound.on) Sound.play('tap');
+});
+$('#staffBtn').addEventListener('click', e => { e.stopPropagation(); tapStaff(); });
+el.staffbar.addEventListener('pointerdown', e => { if (e.target.closest('#staffBtn')) return; if (Game.running) tapStaff(); });
+
+$('#btnRetry').addEventListener('click', () => { startGame(Game.stageIdx); });
+$('#btnShopRes').addEventListener('click', () => { renderShop(); showScreen('shop'); });
+$('#btnNext').addEventListener('click', e => {
+  const go = e.currentTarget.dataset.go;
+  if (go === 'retry' || go === undefined || go === '') { startGame(Game.stageIdx); return; }
+  if (go === 'lobby') { renderLobby(); showScreen('lobby'); return; }
+  startGame(parseInt(go, 10));
+});
+
+$('#btnSound').innerHTML = state.sound ? UI_ICONS.sound : UI_ICONS.mute;
+
+/* 시작 화면 초기화 */
+hydrateIcons();
+$('#heroChar').innerHTML = staffSVG();
+renderLobby();
+showScreen('lobby');
+
+/* 디버그/검증용 훅 (프로토타입 검증 스크립트가 사용) */
+window.__bbg = {
+  start: (n = 1) => startGame(Math.max(0, Math.min(STAGES.length - 1, n - 1))),
+  end: () => endGame(),
+  serveAll: () => {
+    Game.customers.forEach((c, i) => {
+      if (!c) return;
+      c.items.forEach(it => {
+        if (!it.served) { Game.tray.push(it.m); serveItem(i, it.m); const k = Game.tray.lastIndexOf(it.m); if (k >= 0) Game.tray.splice(k, 1); }
+      });
+    });
+    renderTray();
+  },
+  state: () => state,
+  game: () => Game,
+  showScreen
+};
+</script>
+</body>
+</html>
