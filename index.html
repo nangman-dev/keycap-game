@@ -95,6 +95,18 @@ body{
 .chip{flex:none;white-space:nowrap;border:0;border-radius:999px;padding:4px 8px;font:inherit;font-size:11px;background:var(--btn);color:var(--sub);cursor:pointer}
 .chip.on{background:var(--btn-fill);color:var(--text);font-weight:500}
 .chip.lock{opacity:.5;cursor:default}
+/* 오늘의 손가락 산책 (오늘 누른 수 · 연속 출석) */
+.today{position:relative;z-index:1;margin-top:-4px;font-size:11px;letter-spacing:.2px;color:var(--sub);opacity:.8;pointer-events:none;text-align:center}
+.zen .today{display:none}
+/* 취침 타이머 (꺼짐 / 15분 / 30분) */
+.sleepbar{display:none;align-items:center;gap:7px;z-index:2;max-width:94vw}
+.zen .sleepbar{display:flex}
+.sleepbar .sounds{flex-wrap:nowrap;gap:4px}
+.sl{font-size:11px;color:var(--sub);opacity:.8;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* 명언 보관함 · 공유 버튼 */
+.qd .qacts{display:flex;gap:6px;margin:7px 0 1px}
+.qd .qacts button{border:0;border-radius:999px;padding:5px 11px;font:inherit;font-size:11px;background:var(--btn);color:var(--sub);cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);-webkit-tap-highlight-color:transparent}
+.qd .qacts button:active{background:var(--btn-fill);color:var(--text)}
 .up.ready{background:var(--btn-fill);font-weight:500}
 .wrap{--dx:0px;--rot:0deg;--k:min(34vw,24vh,132px);position:relative;margin:calc(10px + var(--k)*var(--ex,0)) 0 20px}
 .board{position:absolute;z-index:0;left:50%;top:-16px;bottom:-16px;width:calc(var(--k) + 170px);max-width:96vw;transform:translateX(-50%);border-radius:24px;background:var(--plate);pointer-events:none;
@@ -208,8 +220,10 @@ body{
 <div class="amb" id="amb"></div>
 <div id="thbg"></div>
 <div class="info" id="info"></div>
+<div class="today" id="today" aria-live="off"></div>
 <div class="wrap" id="wrap"><div class="board" aria-hidden="true"><i></i><i></i></div><button class="cap" id="cap" aria-label="키캡"><span class="paw" id="pawLay" aria-hidden="true"><img id="pawImg" alt="" draggable="false" decoding="async"></span><span class="count" id="count">0</span><span class="per" id="per"></span></button><div class="fx" id="fx"></div></div>
 <button class="autoBtn" id="autoBtn">자동 · 꺼짐</button>
+<div class="sleepbar" id="sleepBar"><span class="lbl">취침</span><div class="sounds" id="sleepSel2"></div><span class="sl" id="sleepLeft"></span></div>
 <button class="up" id="up"></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sec"><div class="lbl" id="lblS">소리</div><div class="sounds" id="sounds"></div></div>
@@ -267,6 +281,8 @@ body{
     <div class="row"><span>진동</span><button class="tg" id="tgVib"></button></div>
     <div class="row"><span>누를 때 효과</span><button class="tg" id="tgFx"></button></div>
     <div class="row"><span>젠 모드</span><button class="tg" id="tgZen"></button></div>
+    <div class="row"><span>취침 타이머</span><div class="sounds" id="sleepSel" style="flex-wrap:nowrap;gap:4px"></div></div>
+    <p class="q">취침 타이머는 자동 누르기를 조용히 멈춰요.</p>
     <p class="q">진동은 지원하는 기기에서만 울려요.</p>
     <div class="sec" style="margin:12px 0 2px"><div class="lbl" id="lblT">배경 테마</div><div class="sounds" id="themeSel"></div></div>
     <div class="mbtns"><button id="setClose">닫기</button></div>
@@ -283,7 +299,7 @@ body{
 <div class="modal" id="cele" hidden role="dialog" aria-modal="true">
   <div class="card">
     <h2>100단계 달성!</h2>
-    <p>전설의 무지개 키캡을 완성했어요.<br>수십만 번의 딸깍, 그 시간이 모두 쌓여 여기까지 왔어요.<br>천천히, 꾸준히 걸어온 당신이 정말 대단해요.</p>
+    <p>전설의 무지개 키캡을 완성했어요.<br>십수만 번의 딸깍, 그 시간이 모두 쌓여 여기까지 왔어요.<br>천천히, 꾸준히 걸어온 당신이 정말 대단해요.</p>
     <p class="q">“남을 이기는 자는 힘이 있고, 스스로를 이기는 자는 강하다.”<br>— 노자, 『도덕경』</p>
     <div class="mbtns"><button id="celeClose">고마워요, 계속 눌러볼게요</button></div>
   </div>
@@ -317,7 +333,20 @@ function hueName(h){
   const n=['빨강','주황','노랑','연두','초록','청록','하늘','파랑','보라','분홍'];
   return n[Math.floor(((h+18)%360)/36)];
 }
-const cost=i=>i===0?0:sig2(50*Math.pow(1.38,i-1));
+/* ---- 단계별 비용 ----
+   1~40단계는 예전 그대로(증가율 1.38), 41단계부터는 증가율을 1.38 → 1.305 로 아주 조금씩 낮춰
+   후반(60~100단계)의 과도한 노가다만 덜어냅니다. 0→100단계 총 클릭 수 317,661 → 132,700 (99→100: 18,352 → 3,514) */
+const COSTS=(()=>{
+  const a=new Array(MAX+1).fill(0);
+  let raw=50;
+  a[1]=sig2(raw);
+  for(let i=2;i<=MAX;i++){
+    raw*= i<=40?1.38:(1.38-0.075*((i-41)/59));
+    a[i]=sig2(raw);
+  }
+  return a;
+})();
+const cost=i=>i===0?0:COSTS[i];
 const gain=i=>Math.floor(Math.pow(1.3,i));
 const hsl=(h,s,l)=>'hsl('+(h%360)+','+s+'%,'+l+'%)';
 
@@ -461,8 +490,10 @@ function tickLegacy(){
 }
 
 const S={vol:.8,mute:false,vib:true,fx:true,seen:false,zen:false,theme:'none',skin:null,paw:null};
-const M={done:{},st:{},q:{}};
+const M={done:{},st:{},q:{},day:{d:'',p:0},streak:{d:'',n:1}};
 let best=0;
+/* 취침 타이머 상태 (꺼짐 / 15분 / 30분) */
+let sleepMin=0, sleepEnd=0, sleepT=null;
 const isOpen=x=>x.m?!!M.done[x.m]:best>=x.unlock;
 function applyVol(){if(ctx&&ctx.__m)ctx.__m.gain.value=S.mute?0:S.vol;}
 function audio(){
@@ -792,8 +823,41 @@ $('pawImg').addEventListener('load',function(){
   cap.style.setProperty('--hr',(h/w*100)+'%');
 });
 
+/* ---- 오늘의 손가락 산책: 오늘 누른 수 · 연속 출석 ----
+   로컬 날짜(YYYY-MM-DD) 기준이라서 자정을 지나면 오늘 누른 수만 0으로 돌아가고,
+   연속 일수는 하루 빠지면 1일째부터 다시 세요. 예전 저장 파일에는 이 값이 없어도 안전하게 기본값으로 시작해요. */
+function ymd(d){
+  d=d||new Date();
+  const m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return d.getFullYear()+'-'+m+'-'+day;
+}
+function dayDiff(a,b){
+  const pa=a.split('-').map(Number), pb=b.split('-').map(Number);
+  if(pa.length<3||pb.length<3||pa.some(isNaN)||pb.some(isNaN))return 0;
+  return Math.round((Date.UTC(pb[0],pb[1]-1,pb[2])-Date.UTC(pa[0],pa[1]-1,pa[2]))/86400000);
+}
+function ensureDaily(){
+  const t=ymd();
+  const D=(M.day&&typeof M.day==='object')?M.day:(M.day={});
+  if(typeof D.d!=='string'||!D.d)D.d=t;
+  if(!Number.isFinite(D.p)||D.p<0)D.p=0;
+  if(D.d!==t){ D.d=t; D.p=0; }
+  const K=(M.streak&&typeof M.streak==='object')?M.streak:(M.streak={});
+  if(typeof K.d!=='string'||!K.d)K.d=t;
+  if(!Number.isInteger(K.n)||K.n<1)K.n=1;
+  const gap=dayDiff(K.d,t);
+  if(gap>0){ K.n=gap===1?K.n+1:1; K.d=t; }        /* 어제 이어서 왔으면 +1, 아니면 1일째 */
+  else if(gap<0){ K.d=t; }                          /* 기기 날짜가 거꾸로 가도 깨지지 않게 */
+}
+function bumpToday(){ ensureDaily(); M.day.p++; renderToday(); saveSoon(); }
+function renderToday(){
+  const el=$('today'); if(!el)return;
+  const p=(M.day&&Number.isFinite(M.day.p))?M.day.p:0, s=(M.streak&&Number.isInteger(M.streak.n))?M.streak.n:1;
+  el.textContent='오늘 '+fmt(p)+'번 · '+s+'일째';
+}
 function render(){
   saveSoon();
+  renderToday();
   $('count').textContent=fmt(n);
   $('info').innerHTML='<span class="nm">'+level+' / '+MAX+'단계 · '+look(skinIdx()).name+'</span><br><span class="desc">'+look(skinIdx()).desc+'</span>';
   $('per').textContent='+'+fmt(gain(level));
@@ -838,12 +902,14 @@ up.addEventListener('click',()=>{
 /* ---- 저장 ---- */
 const KEY='keycap_save_v1';
 let saveT=null;
-function save(){try{localStorage.setItem(KEY,JSON.stringify({n,level,best,cur,cn:(LIST[cur]||{}).name,fxMode,S,M}));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({n,level,best,cur,cn:(LIST[cur]||{}).name,fxMode,S,M,sleep:sleepMin?sleepEnd:0}));}catch(e){}}
 function saveSoon(){clearTimeout(saveT); saveT=setTimeout(save,400);}
 function load(){
   try{
     const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(!d)return;
-    if(d.M&&typeof d.M==='object'){ if(d.M.done&&typeof d.M.done==='object')M.done=d.M.done; if(d.M.st&&typeof d.M.st==='object')M.st=d.M.st; if(d.M.q&&typeof d.M.q==='object')M.q=d.M.q; }
+    if(d.M&&typeof d.M==='object'){ if(d.M.done&&typeof d.M.done==='object')M.done=d.M.done; if(d.M.st&&typeof d.M.st==='object')M.st=d.M.st; if(d.M.q&&typeof d.M.q==='object')M.q=d.M.q; if(d.M.day&&typeof d.M.day==='object')M.day=d.M.day; if(d.M.streak&&typeof d.M.streak==='object')M.streak=d.M.streak; }
+    /* 취침 타이머는 끝나는 시각이 남아 있을 때만 되살려요 (새로고침·앱 복귀) */
+    if(Number.isFinite(d.sleep)&&d.sleep>Date.now()+5000){ sleepEnd=d.sleep; sleepMin=Math.max(1,Math.round((d.sleep-Date.now())/60000)); }
     if(Number.isInteger(d.best)&&d.best>=0&&d.best<=MAX)best=d.best;
     if(Number.isFinite(d.n)&&d.n>=0)n=d.n;
     if(Number.isInteger(d.level)&&d.level>=0&&d.level<=MAX)level=d.level;
@@ -936,9 +1002,12 @@ function addQuote(id){
 }
 function renderQuo(){
   const got=quoteCount(); syncQuoBtn();
+  const shareTxt=navigator.share?'공유':'복사';
   $('quoSub').textContent='모은 명언 '+got+' / '+QARCH.length+' · 한 줄을 누르면 다시 읽어요';
   $('quoList').innerHTML=QARCH.map(q=>M.q[q.id]
-    ?'<button class="dx qd" data-q="'+q.id+'"><b>“'+q.txt+'”</b><span>— '+q.by+' · '+q.lv+'단계</span></button>'
+    ?'<div class="dx qd" data-q="'+q.id+'"><b>“'+q.txt+'”</b><span>— '+q.by+' · '+q.lv+'단계</span>'
+      +'<div class="qacts"><button type="button" data-act="text" data-q="'+q.id+'">'+shareTxt+'</button>'
+      +'<button type="button" data-act="card" data-q="'+q.id+'">카드 저장</button></div></div>'
     :'<div class="dx off"><b>???</b><span>'+q.lv+'단계에서 만나요</span></div>').join('');
 }
 function openQuote(id){
@@ -949,10 +1018,150 @@ function openQuote(id){
   $('qviewBy').textContent='— '+q.by;
   $('qview').hidden=false;
 }
+/* ---- 명언 공유: 텍스트 복사/공유 + 감성 카드 PNG ---- */
+function quoteShareText(q){
+  return '“'+q.txt+'”\n— '+q.by+'\n\n키캡 · 마음이 쉬어가는 곳\nhttps://jisangyejun-web.github.io/keycap-game/';
+}
+function miniToast(msg,ms){
+  toast.textContent=msg; lastMsg=0;
+  toast.classList.add('show'); clearTimeout(hideT); hideT=setTimeout(()=>toast.classList.remove('show'),ms||2600);
+}
+async function copyText(t){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(t); return true; }
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=t; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;top:-1000px;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,ta.value.length);
+    const ok=document.execCommand('copy'); ta.remove(); return ok;
+  }catch(e){ return false; }
+}
+async function shareQuoteText(id){
+  const q=QARCH.find(x=>x.id===id); if(!q||!M.q[q.id])return;
+  if(navigator.share){
+    try{ await navigator.share({title:'키캡',text:quoteShareText(q)}); return; }
+    catch(err){ if(err&&err.name==='AbortError')return; }
+  }
+  const ok=await copyText(quoteShareText(q));
+  miniToast(ok?'명언을 복사했어요.\n어디든 붙여넣어 보세요.':'복사가 잘 안 됐어요.\n명언을 길게 눌러 복사해 주세요.',ok?2400:3400);
+}
+const CARD_W=1080, CARD_H=1350;
+const CARD_FONT='"Gowun Dodum","Noto Sans KR",system-ui,sans-serif';
+function cardRound(x,l,t,w,h,r){
+  x.beginPath();
+  x.moveTo(l+r,t); x.lineTo(l+w-r,t); x.arcTo(l+w,t,l+w,t+r,r);
+  x.lineTo(l+w,t+h-r); x.arcTo(l+w,t+h,l+w-r,t+h,r);
+  x.lineTo(l+r,t+h); x.arcTo(l,t+h,l,t+h-r,r);
+  x.lineTo(l,t+r); x.arcTo(l,t,l+r,t,r);
+  x.closePath();
+}
+function cardWrap(x,text,maxW){
+  const lines=[];
+  text.split('\n').forEach(para=>{
+    let line='';
+    para.split(' ').forEach(word=>{
+      const test=line?line+' '+word:word;
+      if(x.measureText(test).width<=maxW||!line)line=test;
+      else{ lines.push(line); line=word; }
+      while(line.length>1&&x.measureText(line).width>maxW){
+        let cut=line.length;
+        while(cut>1&&x.measureText(line.slice(0,cut)).width>maxW)cut--;
+        lines.push(line.slice(0,cut)); line=line.slice(cut);
+      }
+    });
+    lines.push(line);
+  });
+  return lines.filter(s=>s.length);
+}
+/* 감성 카드: 세로 1080×1350, 명언 · 저자 · 키캡 */
+function drawQuoteCard(q){
+  const c=document.createElement('canvas'); c.width=CARD_W; c.height=CARD_H;
+  const x=c.getContext('2d');
+  const bg=x.createLinearGradient(0,0,CARD_W*.65,CARD_H);
+  bg.addColorStop(0,'#f8faf4'); bg.addColorStop(.45,'#eaf1e9'); bg.addColorStop(1,'#d8e4db');
+  x.fillStyle=bg; x.fillRect(0,0,CARD_W,CARD_H);
+  const halo=x.createRadialGradient(CARD_W*.5,CARD_H*.36,60,CARD_W*.5,CARD_H*.36,780);
+  halo.addColorStop(0,'rgba(255,255,255,.95)'); halo.addColorStop(.55,'rgba(255,255,255,.32)'); halo.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=halo; x.fillRect(0,0,CARD_W,CARD_H);
+  x.strokeStyle='rgba(70,80,75,.13)'; x.lineWidth=2;
+  cardRound(x,64,64,CARD_W-128,CARD_H-128,52); x.stroke();
+  x.textAlign='center'; x.textBaseline='alphabetic';
+  x.fillStyle='rgba(70,80,75,.45)'; x.font='400 30px '+CARD_FONT;
+  x.fillText(q.lv+'단계에서 만난 명언', CARD_W/2, 196);
+  const maxW=CARD_W-280;
+  let size=68;
+  x.font='500 '+size+'px '+CARD_FONT;
+  let lines=cardWrap(x,q.txt,maxW);
+  while(size>40&&lines.length*Math.round(size*1.55)>CARD_H*0.44){
+    size-=4; x.font='500 '+size+'px '+CARD_FONT; lines=cardWrap(x,q.txt,maxW);
+  }
+  const lh=Math.round(size*1.55);
+  const top=Math.round(CARD_H*0.50-(lines.length*lh)/2);
+  x.fillStyle='rgba(104,140,120,.26)';
+  x.font='600 '+Math.round(size*1.9)+'px '+CARD_FONT; x.textAlign='left';
+  x.fillText('“',CARD_W/2-maxW/2-6,top-Math.round(size*0.35));
+  x.textAlign='center'; x.textBaseline='top'; x.fillStyle='#3d4842';
+  x.font='500 '+size+'px '+CARD_FONT;
+  lines.forEach((l,i)=>x.fillText(l,CARD_W/2,top+i*lh));
+  x.textBaseline='alphabetic';
+  const after=top+lines.length*lh;
+  x.fillStyle='rgba(70,80,75,.72)'; x.font='400 32px '+CARD_FONT;
+  x.fillText('— '+q.by, CARD_W/2, after+78);
+  x.strokeStyle='rgba(70,80,75,.16)'; x.lineWidth=1.5;
+  x.beginPath(); x.moveTo(CARD_W/2-58, CARD_H-258); x.lineTo(CARD_W/2+58, CARD_H-258); x.stroke();
+  x.fillStyle='#46504b'; x.font='500 46px '+CARD_FONT;
+  x.fillText('키캡', CARD_W/2, CARD_H-180);
+  x.fillStyle='rgba(70,80,75,.48)'; x.font='400 26px '+CARD_FONT;
+  x.fillText('마음이 쉬어가는 곳', CARD_W/2, CARD_H-128);
+  return c;
+}
+function cardName(q){ return '키캡-명언-'+q.lv+'단계.png'; }
+function drawCardBlob(q){
+  return new Promise(res=>{
+    try{
+      const c=drawQuoteCard(q);
+      if(!c.toBlob)return res(null);
+      c.toBlob(b=>res(b),'image/png');
+    }catch(e){ res(null); }
+  });
+}
+function downloadBlob(blob,name){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=name; a.rel='noopener'; a.style.display='none';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); },4000);
+}
+async function shareQuoteCard(id){
+  const q=QARCH.find(x=>x.id===id); if(!q||!M.q[q.id])return;
+  miniToast('카드를 만드는 중이에요…',1800);
+  try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){}
+  const blob=await drawCardBlob(q);
+  if(!blob){ miniToast('카드를 만들지 못했어요.\n잠시 뒤 다시 시도해 주세요.',3200); return; }
+  const file=(typeof File==='function')?new File([blob],cardName(q),{type:'image/png'}):null;
+  if(file&&navigator.canShare){
+    let ok=false; try{ ok=navigator.canShare({files:[file]}); }catch(e){ ok=false; }
+    if(ok){
+      try{ await navigator.share({files:[file],text:'키캡 · '+q.lv+'단계의 명언'}); return; }
+      catch(err){ if(err&&err.name==='AbortError')return; }
+    }
+  }
+  downloadBlob(blob,cardName(q));
+  miniToast('명언 카드를 저장했어요.\n사진첩에서 확인해 보세요.',3000);
+}
 $('quoBtn').addEventListener('click',()=>{ renderQuo(); $('quo').hidden=false; });
 $('quoClose').addEventListener('click',()=>{ $('quo').hidden=true; });
 $('quo').addEventListener('click',e=>{ if(e.target===$('quo'))$('quo').hidden=true; });
-$('quoList').addEventListener('click',e=>{ const b=e.target.closest('.qd'); if(b)openQuote(b.getAttribute('data-q')); });
+$('quoList').addEventListener('click',e=>{
+  const act=e.target.closest('[data-act]');
+  if(act){
+    const id=act.getAttribute('data-q');
+    if(act.getAttribute('data-act')==='card')shareQuoteCard(id); else shareQuoteText(id);
+    return;
+  }
+  const b=e.target.closest('.qd'); if(b)openQuote(b.getAttribute('data-q'));
+});
 $('qviewClose').addEventListener('click',()=>{ $('qview').hidden=true; });
 $('qview').addEventListener('click',e=>{ if(e.target===$('qview'))$('qview').hidden=true; });
 function fanfare(){
@@ -1195,6 +1404,7 @@ function mark(k){ if(M.st[k])return; M.st[k]=1; checkMissions(); }
 function track(){
   const now=performance.now(), st=M.st, d=new Date(), h=d.getHours();
   st.presses=(st.presses||0)+1;
+  bumpToday();
   st.slow=(lastT&&now-lastT>=1200)?(st.slow||0)+1:1; lastT=now;
   if(h>=22||h<5)st.night=1;
   if(h>=5&&h<7)st.dawn=1;
@@ -1254,6 +1464,63 @@ setInterval(()=>{
   checkMissions();
 },1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setAuto(false);});
+
+/* ---- 취침 타이머 (꺼짐 / 15분 / 30분) ----
+   자동 누르기를 틀어둔 채 잠들 때, 정해진 시간이 지나면 자동을 조용히 멈춰요.
+   남은 시간은 끝나는 시각을 기준으로 계산해서 화면이 꺼져 있다 돌아와도 어긋나지 않아요. */
+const SLEEP_OPTS=[['꺼짐',0],['15분',15],['30분',30]];
+function sleepLeftMs(){ return sleepMin?Math.max(0,sleepEnd-Date.now()):0; }
+function sleepLabel(){
+  const ms=sleepLeftMs();
+  if(!sleepMin||ms<=0)return '';
+  return Math.ceil(ms/60000)+'분 남음';
+}
+function syncSleep(){
+  ['sleepSel','sleepSel2'].forEach(id=>{
+    const box=$(id); if(!box)return;
+    box.innerHTML='';
+    SLEEP_OPTS.forEach(o=>{
+      const b=document.createElement('button');
+      b.className='chip'+(sleepMin===o[1]?' on':'');
+      b.textContent=o[0];
+      b.addEventListener('click',()=>setSleep(o[1]));
+      box.appendChild(b);
+    });
+  });
+  const l=$('sleepLeft'); if(l)l.textContent=sleepLabel();
+}
+function setSleep(min){
+  min=+min||0;
+  clearTimeout(sleepT); sleepT=null;
+  if(!min){
+    sleepMin=0; sleepEnd=0; syncSleep(); save();
+    toast.textContent='취침 타이머를 껐어요'; lastMsg=0;
+    toast.classList.add('show'); clearTimeout(hideT); hideT=setTimeout(()=>toast.classList.remove('show'),2000);
+    return;
+  }
+  sleepMin=min; sleepEnd=Date.now()+min*60000;
+  if(S.zen&&!autoOn)setAuto(true);   /* 자동과 함께 틀어둔 채로 자는 용도예요 */
+  syncSleep(); save();
+  toast.textContent='취침 타이머 '+min+'분\n자동이 '+min+'분 뒤에 멈춰요'; lastMsg=0;
+  toast.classList.add('show'); clearTimeout(hideT); hideT=setTimeout(()=>toast.classList.remove('show'),2600);
+  sleepTick();
+}
+function sleepTick(){
+  clearTimeout(sleepT);
+  if(!sleepMin)return;
+  if(sleepLeftMs()<=0){ endSleep(); return; }
+  const l=$('sleepLeft'); if(l)l.textContent=sleepLabel();
+  sleepT=setTimeout(sleepTick,Math.min(1000,sleepLeftMs()));
+}
+function endSleep(){
+  clearTimeout(sleepT); sleepT=null;
+  sleepMin=0; sleepEnd=0;
+  setAuto(false);
+  syncSleep();
+  toast.textContent='취침 타이머가 끝났어요.\n오늘도 편안한 밤 되세요.'; lastMsg=0;
+  toast.classList.add('show'); clearTimeout(hideT); hideT=setTimeout(()=>toast.classList.remove('show'),6000);
+  save();
+}
 
 /* ---- 젠 모드: 숫자와 목표를 모두 숨기고 키캡만 ---- */
 function applyZen(){document.body.classList.toggle('zen',!!S.zen);}
@@ -1317,9 +1584,12 @@ $('mgo2').addEventListener('click',()=>{rmode='wipe'; doReset();});
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))keepReset();});
 
 load();
+ensureDaily();   /* 오늘 날짜·연속 출석을 먼저 정리한다음 화면에 보여줘요 */
 /* 이미 지나온 단계의 명언은 그때 보았으니 보관함에 채워둡니다 (예전 저장 파일도 이어서) */
 QARCH.forEach(q=>{ if(q.lv<=best&&!M.q[q.id])M.q[q.id]=Date.now(); });
 if(!THEMES.some(t=>t.id===S.theme&&themeOpen(t)))S.theme='none'; syncSet(); applyTheme(); applyZen(); renderDex(); syncQuoBtn(); buildChips(); buildFx(); applyLook(); render();
+/* 저장해둔 취침 타이머가 아직 남아 있으면 이어서 세요 */
+syncSleep(); if(sleepMin){ if(sleepLeftMs()>0)sleepTick(); else {sleepMin=0;sleepEnd=0;syncSleep();} }
 if(!S.seen)$('intro').hidden=false;
 (function(){
   const box=$('amb');
